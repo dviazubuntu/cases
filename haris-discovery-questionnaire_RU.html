@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкета HARIS SOC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1976d2; --primary-dark:#1565c0; --primary-contrast:#fff; --primary-a08:rgba(25,118,210,.08); --primary-a12:rgba(25,118,210,.12);
+  --warning:#ed6c02; --warning-a12:rgba(237,108,2,.12); --success:#2e7d32;
+  --bg:#f5f5f5; --paper:#fff; --paper-2:#fafafa;
+  --text:rgba(0,0,0,.87); --text-2:rgba(0,0,0,.6); --divider:rgba(0,0,0,.12);
+  --outline:rgba(0,0,0,.23); --outline-hover:rgba(0,0,0,.87); --hover:rgba(0,0,0,.04);
+  --appbar:#1976d2; --appbar-text:#fff;
+  --e1:0 2px 1px -1px rgba(0,0,0,.2),0 1px 1px 0 rgba(0,0,0,.14),0 1px 3px 0 rgba(0,0,0,.12);
+  --e4:0 2px 4px -1px rgba(0,0,0,.2),0 4px 5px 0 rgba(0,0,0,.14),0 1px 10px 0 rgba(0,0,0,.12);
+  --e8:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --primary:#90caf9; --primary-dark:#42a5f5; --primary-contrast:rgba(0,0,0,.87); --primary-a08:rgba(144,202,249,.08); --primary-a12:rgba(144,202,249,.16);
+    --warning:#ffa726; --warning-a12:rgba(255,167,38,.16); --success:#66bb6a;
+    --bg:#121212; --paper:#1e1e1e; --paper-2:#232323;
+    --text:#fff; --text-2:rgba(255,255,255,.7); --divider:rgba(255,255,255,.12);
+    --outline:rgba(255,255,255,.23); --outline-hover:#fff; --hover:rgba(255,255,255,.08);
+    --appbar:#272727; --appbar-text:#fff;
+  }
+}
+:root[data-theme="dark"]{
+  --primary:#90caf9; --primary-dark:#42a5f5; --primary-contrast:rgba(0,0,0,.87); --primary-a08:rgba(144,202,249,.08); --primary-a12:rgba(144,202,249,.16);
+  --warning:#ffa726; --warning-a12:rgba(255,167,38,.16); --success:#66bb6a;
+  --bg:#121212; --paper:#1e1e1e; --paper-2:#232323;
+  --text:#fff; --text-2:rgba(255,255,255,.7); --divider:rgba(255,255,255,.12);
+  --outline:rgba(255,255,255,.23); --outline-hover:#fff; --hover:rgba(255,255,255,.08);
+  --appbar:#272727; --appbar-text:#fff;
+}
+*{box-sizing:border-box}
+:root{--maxw:1280px;--gutter:32px;--field-h:56px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:.00938em}
+
+/* AppBar */
+.appbar{position:sticky;top:0;z-index:10;background:var(--appbar);color:var(--appbar-text);box-shadow:var(--e4)}
+.appbar .in{max-width:var(--maxw);margin:0 auto;padding:0 var(--gutter);min-height:64px;display:flex;align-items:center;gap:16px}
+.appbar .logo{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.appbar .ttl{font-size:20px;font-weight:500;letter-spacing:.0075em;line-height:1.2}
+.appbar .sub{font-size:13px;opacity:.8}
+.appbar .lp{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25);overflow:hidden}
+.appbar .lp .fill{height:100%;width:0;background:#fff;transition:width .3s cubic-bezier(.4,0,.2,1)}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:24px var(--gutter) 140px}
+h1{font-size:34px;font-weight:400;line-height:1.235;letter-spacing:.00735em;margin:8px 0 8px}
+h2{font-size:20px;font-weight:500;line-height:1.6;letter-spacing:.0075em;margin:0}
+.lead{color:var(--text-2);margin:0 0 24px;max-width:90ch}
+
+/* Paper / Card */
+.card{background:var(--paper);border-radius:4px;box-shadow:var(--e1);margin:0 0 24px;overflow:hidden}
+.card > .hd{display:flex;gap:16px;align-items:center;padding:20px 32px;border-bottom:1px solid var(--divider)}
+.card > .bd{padding:8px 32px 20px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--primary);color:var(--primary-contrast);display:grid;place-items:center;font-weight:500;flex:none}
+.why{color:var(--text-2);font-size:14px;margin:2px 0 0;line-height:1.43;letter-spacing:.01071em}
+.intro .bd{padding:20px 32px 24px}
+.intro p{margin:0 0 12px;max-width:90ch}
+.flows{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:4px 0 16px}
+.flow{border:1px solid var(--divider);border-radius:4px;padding:12px 16px;background:var(--paper-2)}
+.flow.alt{border-color:var(--primary);background:var(--primary-a08)}
+.flow b{display:block;margin-bottom:6px;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.08333em;color:var(--text-2)}
+.flow.alt b{color:var(--primary)}
+.flow ol{margin:0;padding-left:20px;font-size:15px}
+.flow li{margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--text-2);align-items:center}
+
+/* Chips */
+.badge{display:inline-flex;align-items:center;height:20px;font-size:12px;font-weight:500;padding:0 8px;border-radius:10px;border:1px solid var(--warning);color:var(--warning);background:var(--warning-a12);vertical-align:2px;margin-left:8px;white-space:nowrap;letter-spacing:.02em}
+.layout{display:block}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+nav.toc a.on{background:var(--primary-a12);border-color:var(--primary);color:var(--primary)}
+@media (min-width:1200px){
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start}
+  .layout nav.toc{position:sticky;top:88px;flex-direction:column;flex-wrap:nowrap;gap:2px;margin:0;max-height:calc(100vh - 180px);overflow:auto}
+  .layout nav.toc a{height:auto;min-height:40px;padding:8px 16px;border:0;border-radius:0 20px 20px 0;background:transparent;font-size:14px;border-left:3px solid transparent}
+  .layout nav.toc a.on{border-left-color:var(--primary)}
+}
+nav.toc a{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;font-size:13px;text-decoration:none;color:var(--text);border:1px solid var(--outline);background:var(--paper);transition:background .15s}
+nav.toc a:hover{background:var(--hover)}
+
+/* Question */
+.q{padding:20px 0;border-top:1px solid var(--divider)}
+.q:first-child{border-top:0}
+.q label.title{display:block;font-weight:500;font-size:17px;margin-bottom:4px}
+.q .hint{font-size:13px;color:var(--text-2);margin:0 0 12px;line-height:1.5}
+.q label.title + .opts, .q label.title + input, .q label.title + textarea, .q label.title + .grid2, .q label.title + .mx-wrap{margin-top:12px}
+
+/* Outlined TextField */
+input[type=text],input[type=number],textarea{
+  width:100%;font:inherit;font-size:17px;color:var(--text);background:transparent;
+  border:1px solid var(--outline);border-radius:6px;padding:0 16px;min-height:var(--field-h);transition:border-color .15s}
+textarea{min-height:140px;resize:vertical;padding:16px;line-height:1.5}
+input[type=text]:hover,input[type=number]:hover,textarea:hover{border-color:var(--outline-hover)}
+input[type=text]:focus,input[type=number]:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+input::placeholder,textarea::placeholder{color:var(--text-2);opacity:.8}
+.other{margin-top:12px;min-height:48px!important;font-size:16px!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 16px;padding-top:4px}
+.fl{position:relative;display:block}
+.fl span{position:absolute;left:12px;top:-10px;padding:0 4px;font-size:13px;color:var(--text-2);background:var(--paper);line-height:18px;pointer-events:none;transition:color .15s}
+.fl:focus-within span{color:var(--primary)}
+
+/* Checkbox / Radio */
+.opts{display:flex;flex-wrap:wrap;gap:0 16px;margin-left:-9px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 16px}
+.opts label{display:flex;align-items:center;cursor:pointer;font-size:16px;padding-right:4px;min-height:44px}
+input[type=checkbox],input[type=radio]{
+  appearance:none;-webkit-appearance:none;margin:0;flex:none;width:40px;height:40px;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;position:relative;background:transparent;transition:background .15s}
+input[type=checkbox]:hover,input[type=radio]:hover{background:var(--hover)}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:none;background:var(--primary-a12)}
+input[type=checkbox]::before{content:"";width:18px;height:18px;border:2px solid var(--text-2);border-radius:2px;box-sizing:border-box;transition:all .15s}
+input[type=checkbox]:checked::before{background:var(--primary);border-color:var(--primary)}
+input[type=checkbox]:checked::after{content:"";position:absolute;width:5px;height:10px;border:solid var(--primary-contrast);border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+input[type=radio]::before{content:"";width:20px;height:20px;border:2px solid var(--text-2);border-radius:50%;box-sizing:border-box;transition:border-color .15s}
+input[type=radio]:checked::before{border-color:var(--primary)}
+input[type=radio]:checked::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+
+/* Table */
+.mx-wrap{overflow-x:auto;border:1px solid var(--divider);border-radius:4px}
+table.mx{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+table.mx th,table.mx td{border-bottom:1px solid var(--divider);padding:2px 8px;text-align:left;vertical-align:middle}
+table.mx tr:last-child td{border-bottom:0}
+table.mx th{font-weight:500;color:var(--text);font-size:13px;padding:12px 8px;background:var(--paper-2)}
+table.mx tbody tr:hover{background:var(--hover)}
+table.mx td.c,table.mx th.c{text-align:center}
+table.mx td.c input{margin:0 auto}
+
+/* Bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);box-shadow:var(--e8);z-index:5}
+.bar .in{max-width:var(--maxw);margin:0 auto;padding:12px var(--gutter);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.progress{flex:1 1 160px;font-size:14px;color:var(--text-2)}
+.progress .track{display:none}
+.saved{font-size:12px;color:var(--success)}
+
+/* Buttons */
+button{white-space:nowrap;font:500 14px/1.75 Roboto,sans-serif;letter-spacing:.02857em;text-transform:uppercase;min-width:64px;padding:5px 15px;border-radius:4px;cursor:pointer;border:1px solid transparent;transition:background .15s,box-shadow .15s}
+.btn-contained{background:var(--primary);color:var(--primary-contrast);box-shadow:var(--e1);padding:6px 16px}
+.btn-contained:hover{background:var(--primary-dark);box-shadow:var(--e4)}
+.btn-outlined{background:transparent;color:var(--primary);border-color:var(--primary)}
+.btn-outlined:hover{background:var(--primary-a08)}
+.btn-text{background:transparent;color:var(--text-2);padding:6px 8px}
+.btn-text:hover{background:var(--hover)}
+.btn-text.armed{color:#d32f2f}
+button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--primary-a12)}
+
+footer{color:var(--text-2);font-size:14px;margin-top:8px}
+@media (max-width:960px){
+  :root{--gutter:24px}
+  .card > .hd{padding:16px 24px}
+  .card > .bd{padding:8px 24px 16px}
+  .intro .bd{padding:16px 24px 20px}
+}
+@media (max-width:600px){
+  :root{--gutter:16px;--field-h:52px}
+  .flows{grid-template-columns:1fr}
+  .grid2,.opts{grid-template-columns:1fr}
+  h1{font-size:26px}
+  .card{border-radius:8px}
+  .card > .hd{padding:16px;align-items:flex-start}
+  .card > .bd,.intro .bd{padding-left:16px;padding-right:16px}
+  .avatar{width:32px;height:32px;font-size:14px}
+  .appbar .in{min-height:56px}
+  .appbar .sub{display:none}
+  .q label.title{font-size:16px}
+  .bar .in{gap:6px}
+  .bar .progress{flex-basis:100%}
+  .bar button{flex:1 1 auto;padding-left:8px;padding-right:8px;font-size:13px;letter-spacing:.02em}
+  .bar .btn-text{flex:0 0 auto}
+}
+@media print{
+  :root{--bg:#fff;--paper:#fff;--paper-2:#f5f5f5;--text:#000;--text-2:#444;--divider:#ccc;--outline:#999}
+  .bar,nav.toc,.noprint,.appbar{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:auto}
+  .q{break-inside:avoid}
+  textarea{min-height:48px}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="in">
+    <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></div>
+    <div><div class="ttl">HARIS SOC</div><div class="sub">Анкета для оценки инфраструктуры</div></div>
+  </div>
+  <div class="lp"><div class="fill" id="pf"></div></div>
+</header>
+<div class="wrap">
+  <h1>Анкета: SOC-инфраструктура и сценарии для HARIS</h1>
+  <p class="lead">Ответы помогут нам оценить нагрузку, выбрать точки интеграции и предложить пилот, который можно проверить на ваших данных. Заполнение занимает 20–30 минут. Если ответа нет, оставьте поле пустым или напишите «уточним»: мы разберём такие вопросы на встрече.</p>
+
+  <div class="card intro">
+    <div class="hd"><div class="avatar" aria-hidden="true">?</div><h2>Почему мы спрашиваем именно это</h2></div>
+    <div class="bd">
+    <div class="flows">
+      <div class="flow"><b>Сначала собрать, потом спросить LLM</b>
+        <ol><li>Существующие системы собирают и коррелируют данные.</li><li>Собранный пакет передаётся в LLM.</li><li>LLM возвращает выводы, решение принимает аналитик.</li></ol></div>
+      <div class="flow alt"><b>Агент ведёт расследование (HARIS)</b>
+        <ol><li>Воронка сжимает поток: отсев шума, дедупликация, сборка цепочки атаки по хосту или пользователю.</li><li>Малая модель, обученная на решениях ваших аналитиков (RLCD/DPO), отбирает инциденты для расследования.</li><li>Агент сам запрашивает контекст в SIEM, EDR и AD и предлагает действие. Человек одобряет, всё пишется в аудит.</li></ol></div>
+    </div>
+    <p>Агенты не читают весь поток логов. 300 000 событий в секунду проходят через воронку без обращений к модели: в наших тестах она обрабатывает около 400 000 событий в секунду на одном ядре. До агента доходят единицы или десятки инцидентов в секунду. Все компоненты, включая модели, работают внутри вашего периметра.</p>
+    <div class="legend"><span><span class="badge" style="margin:0 6px 0 0">ключевой</span>нужен для оценки масштаба и архитектуры</span><span>Ответы сохраняются в этом браузере автоматически.</span></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Разделы"></nav>
+    <form id="f" autocomplete="off" onsubmit="return false"></form>
+  </div>
+
+  <footer>Ответы можно отправить файлом (кнопки «Скачать ответы» или JSON) или распечатать в PDF. Все данные остаются у вас, страница ничего не отправляет в сеть.</footer>
+</div>
+
+<div class="bar">
+  <div class="in">
+    <div class="progress"><span id="pt">Заполнено 0 из 0</span></div>
+    <span class="saved" id="saved"></span>
+    <button type="button" id="bJson" class="btn-outlined">JSON</button>
+    <button type="button" id="bMd" class="btn-contained">Скачать ответы</button>
+    <button type="button" id="bPrint" class="btn-outlined">Печать / PDF</button>
+    <button type="button" id="bClear" class="btn-text noprint">Очистить</button>
+  </div>
+</div>
+
+<script>
+// Question types: text, email, number, area, radio, check, matrix, pair
+const S = [
+ {id:"s0", t:"Контакты", why:"Кому задавать уточняющие вопросы.", q:[
+  {id:"company", t:"Компания", type:"text"},
+  {id:"resp", t:"ФИО, должность, e-mail и телефон заполняющего", type:"text"}
+ ]},
+ {id:"s1", t:"Масштаб", why:"Определяет количество исполнителей HARIS и источников контекста.", q:[
+  {id:"assets", t:"Количество активов", type:"pair", key:true, fields:["Рабочие станции","Серверы (физические и виртуальные)"]},
+  {id:"segments", t:"Сколько у вас контуров с разным стеком безопасности или разными владельцами?", type:"area", key:true, hint:"Например: prod, DMZ, офисная сеть, филиалы, дочерние компании. В каждом контуре работает свой исполнитель HARIS со своими инструментами и политиками."}
+ ]},
+ {id:"s2", t:"Поток событий", why:"Показывает, как подключить воронку и насколько хорошо события собираются в цепочки атак.", q:[
+  {id:"eps", t:"Поток событий", type:"pair", key:true, fields:["Средний EPS","Пиковый EPS","Объём в сутки (ГБ/ТБ)"], hint:"По вашей оценке на звонке: около 300 000 событий в секунду."},
+  {id:"pipeline", t:"Как события доставляются до SIEM", type:"check", other:true, opts:["Kafka","Logstash / Beats","Fluentd / Fluent Bit","Vector","Syslog-коллекторы","Агенты SIEM","Собственные приложения"]},
+  {id:"tap", t:"Можно ли подключиться к потоку событий или алертов как подписчик?", type:"check", key:true, other:true, hint:"Воронка HARIS только читает поток, в ваш SIEM она ничего не пишет.",
+   opts:["Отдельная consumer group в Kafka","Пересылка из SIEM (forwarder, syslog)","Только алерты, без сырых событий","Только через API SIEM по расписанию"]},
+  {id:"entity", t:"Насколько стабильно в событиях заполнены хост и пользователь?", type:"radio", key:true, opts:["Почти всегда, имена унифицированы","В основном, но форматы имён различаются","Часто отсутствуют","Не знаем"]},
+  {id:"attack_tags", t:"Размечены ли правила и алерты техниками MITRE ATT&CK?", type:"radio", opts:["Да, у большинства правил","Частично","Нет"]}
+ ]},
+ {id:"s3", t:"SIEM и детекции", why:"Число алертов определяет нагрузку на HARIS сильнее, чем EPS, а API SIEM служит основным источником контекста для агента.", q:[
+  {id:"siem", t:"SIEM (продукт и версия)", type:"check", other:true, key:true, opts:["Splunk Enterprise","Elastic / OpenSearch","IBM QRadar","ArcSight","MaxPatrol SIEM","KUMA","Wazuh","RuSIEM"]},
+  {id:"alerts", t:"Алертов в сутки по критичности", type:"pair", key:true, fields:["Critical","High","Medium","Low"]},
+  {id:"fp", t:"Доля ложных срабатываний (оценка)", type:"radio", opts:["< 20%","20–50%","50–80%","> 80%","Не измеряем"]},
+  {id:"topalerts", t:"5–10 типов алертов, которые отнимают больше всего времени аналитиков", type:"area", key:true},
+  {id:"siem_api", t:"Доступ к API SIEM", type:"check", key:true, opts:["Есть REST API для поиска","Можно выделить сервисную учётную запись только на чтение","Есть лимиты на количество или тяжесть запросов"], hint:"Агент делает 5–30 запросов на одно расследование."}
+ ]},
+ {id:"s4", t:"SOAR и средства защиты", why:"Каждая система здесь становится инструментом агента: для сбора контекста или для предлагаемого действия.", q:[
+  {id:"soar", t:"SOAR / IRP", type:"check", other:true, opts:["Splunk SOAR","Cortex XSOAR","R-Vision","Security Vision","TheHive","Собственные скрипты","Нет"]},
+  {id:"auto_actions", t:"Что уже автоматизировано плейбуками и что в них не устраивает?", type:"area"},
+  {id:"stack", t:"Средства защиты", type:"pair", key:true, fields:["EDR / XDR","NDR / IDS","Межсетевые экраны и WAF","Каталог (AD, FreeIPA…)","Система тикетов","Threat Intelligence"]},
+  {id:"crown", t:"Есть ли актуальный список критичных активов и учётных записей?", type:"radio", key:true, opts:["Да, в CMDB с API","Есть, но устарел","Нет"], hint:"Критичность актива влияет на приоритет инцидента."}
+ ]},
+ {id:"s5", t:"Текущий процесс SOC", why:"Точка отсчёта, с которой будем сравнивать результаты пилота.", q:[
+  {id:"team", t:"Команда и режим работы", type:"pair", key:true, fields:["Аналитиков Tier-1","Tier-2 / Tier-3","Режим (24/7, дежурства)"]},
+  {id:"metrics", t:"Текущие метрики", type:"pair", fields:["Время триажа алерта (мин)","MTTR","Не разобрано за смену (%)"]},
+  {id:"triage_steps", t:"Как выглядит разбор типичного алерта: какие системы аналитик открывает и в каком порядке?", type:"area", key:true}
+ ]},
+ {id:"s6", t:"Опыт с LLM", why:"Хотим понять, что у вас уже работает, и не повторять это.", q:[
+  {id:"llm_now", t:"Как вы используете LLM сейчас и какие модели?", type:"area", key:true, hint:"Какие данные собираете, что передаёте в модель, что получаете, что работает и что нет."},
+  {id:"gpu", t:"Какие GPU доступны для локальных моделей?", type:"text", key:true, hint:"Модели-фильтру хватает одной GPU с 16 ГБ памяти. Агенту нужна более крупная локальная модель, объём оценим по вашим ответам."},
+  {id:"agent_concerns", t:"Какие риски вы видите в том, что агент сам выбирает шаги расследования?", type:"area", key:true}
+ ]},
+ {id:"s7", t:"Данные для обучения и проверки модели", why:"Модель-фильтр обучается на решениях ваших аналитиков («эскалировать / подавить»). Её точность на вашем шуме можно проверить только на ваших данных.", q:[
+  {id:"verdicts", t:"Закрытые алерты с итоговым решением (true / false positive)", type:"pair", key:true, fields:["Количество","За какой период","Где хранятся"]},
+  {id:"benign_sample", t:"Можно ли использовать выгрузку алертов за 1–7 дней с решениями аналитиков для проверки на вашей площадке?", type:"radio", key:true, opts:["Да","Да, после обезличивания","Нет"]},
+  {id:"pentests", t:"Есть ли размеченные следы атак: пентесты, учения Red Team, BAS, реальные инциденты?", type:"area"}
+ ]},
+ {id:"s8", t:"Реагирование", why:"Агент только предлагает действие. Применяет его исполнитель внутри вашего периметра по одноразовому подписанному разрешению.", q:[
+  {id:"actions", t:"Какие действия агент может предлагать", type:"matrix", key:true,
+   rows:["Изоляция хоста через EDR","Блокировка IP / домена","Отключение учётной записи","Сброс сессий, смена пароля","Удаление письма из ящиков","Создание тикета"],
+   cols:["Не допускается","Только рекомендация","С одобрением человека","Автоматически"]},
+  {id:"protected", t:"Активы и учётные записи, к которым действия не применяются никогда, и кто одобряет действия", type:"area"}
+ ]},
+ {id:"s9", t:"Требования и размещение", why:"Как установить HARIS внутри вашего периметра.", q:[
+  {id:"reg", t:"Регуляторные требования", type:"check", other:true, opts:["152-ФЗ","187-ФЗ (КИИ)","Требования ФСТЭК","PCI DSS","ISO 27001","GDPR","Требования ЦБ"]},
+  {id:"runner_host", t:"Где можно разместить компоненты HARIS", type:"check", other:true, opts:["Виртуальные машины Linux","Kubernetes","Docker на выделенных хостах"]},
+  {id:"sec_review", t:"Какие процедуры проходит новое ПО перед установкой?", type:"area", hint:"Архитектурный комитет, пентест, сертификация, сроки выдачи сервисных учётных записей."}
+ ]},
+ {id:"s10", t:"Пилот", why:"Предлагаем начать с ограниченного контура и измеримых критериев.", q:[
+  {id:"pilot_cases", t:"Контур и 2–3 сценария для пилота", type:"area", key:true},
+  {id:"success", t:"Критерии успеха", type:"check", other:true, key:true, opts:["Сокращение времени триажа","Доля алертов, закрытых без участия Tier-1","Совпадение вывода агента с выводом аналитика","Доля ложных эскалаций","Ни одной пропущенной атаки из тестового набора"]},
+  {id:"timeline", t:"Сроки и кто принимает решение", type:"text"}
+ ]}
+];
+
+const KEY = "haris-questionnaire-v2";
+const form = document.getElementById("f");
+const toc = document.getElementById("toc");
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function field(q) {
+  const n = q.id;
+  switch (q.type) {
+    case "area": return `<textarea id="${n}" name="${n}"></textarea>`;
+    case "number": return `<input type="number" min="0" id="${n}" name="${n}">`;
+    case "text": case "email": return `<input type="text" id="${n}" name="${n}">`;
+    case "pair": return `<div class="grid2">${q.fields.map((f, i) =>
+      `<label class="fl"><span>${esc(f)}</span><input type="text" name="${n}__${i}"></label>`).join("")}</div>`;
+    case "radio": case "check": {
+      const t = q.type === "radio" ? "radio" : "checkbox";
+      let h = `<div class="opts">${q.opts.map((o, i) =>
+        `<label><input type="${t}" name="${n}" value="${esc(o)}">${esc(o)}</label>`).join("")}</div>`;
+      if (q.other) h += `<input class="other" type="text" name="${n}__other" placeholder="Другое / уточнение">`;
+      else h += `<input class="other" type="text" name="${n}__other" placeholder="Комментарий">`;
+      return h;
+    }
+    case "matrix": return `<div class="mx-wrap"><table class="mx"><thead><tr><th>Действие</th>${q.cols.map(c =>
+      `<th class="c">${esc(c)}</th>`).join("")}</tr></thead><tbody>${q.rows.map((r, ri) =>
+      `<tr><td>${esc(r)}</td>${q.cols.map(c =>
+      `<td class="c"><input type="radio" name="${n}__${ri}" value="${esc(c)}" aria-label="${esc(r)}: ${esc(c)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <input class="other" type="text" name="${n}__other" placeholder="Другие действия или комментарий">`;
+  }
+}
+
+S.forEach((s, si) => {
+  toc.insertAdjacentHTML("beforeend", `<a href="#${s.id}">${si}. ${esc(s.t)}</a>`);
+  const qs = s.q.map((q, qi) => `<div class="q" data-q="${q.id}">
+    <label class="title" for="${q.id}">${si}.${qi + 1}. ${esc(q.t)}${q.key ? '<span class="badge">ключевой</span>' : ""}</label>
+    ${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}${field(q)}</div>`).join("");
+  form.insertAdjacentHTML("beforeend", `<section class="card" id="${s.id}"><div class="hd"><div class="avatar">${si}</div><div><h2>${esc(s.t)}</h2>
+    <p class="why">${esc(s.why)}</p></div></div><div class="bd">${qs}</div></section>`);
+});
+
+// active section in nav
+try {
+  const links = [...toc.querySelectorAll("a")];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), {rootMargin: "-30% 0px -60% 0px"});
+  document.querySelectorAll("section.card").forEach(sec => io.observe(sec));
+} catch (e) {}
+
+// restore
+for (const el of form.elements) {
+  if (!el.name || !(el.name in state)) continue;
+  const v = state[el.name];
+  if (el.type === "radio" || el.type === "checkbox") el.checked = Array.isArray(v) ? v.includes(el.value) : v === el.value;
+  else el.value = v;
+}
+
+function collect() {
+  const o = {};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    if (el.type === "checkbox") { if (el.checked) (o[el.name] = o[el.name] || []).push(el.value); }
+    else if (el.type === "radio") { if (el.checked) o[el.name] = el.value; }
+    else if (el.value.trim()) o[el.name] = el.value;
+  }
+  return o;
+}
+function answered(q, o) { return Object.keys(o).some(k => k === q.id || k.startsWith(q.id + "__")); }
+function progress() {
+  const o = collect();
+  const all = S.flatMap(s => s.q);
+  const done = all.filter(q => answered(q, o)).length;
+  document.getElementById("pt").textContent = `Заполнено ${done} из ${all.length}`;
+  document.getElementById("pf").style.width = (100 * done / all.length) + "%";
+  return o;
+}
+let timer;
+form.addEventListener("input", () => {
+  const o = progress();
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(o)); document.getElementById("saved").textContent = "Сохранено " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}); }
+    catch (e) { document.getElementById("saved").textContent = ""; }
+  }, 400);
+});
+progress();
+
+function fname(ext) {
+  const c = (collect().company || "client").replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 40);
+  return `HARIS_anketa_${c}_${new Date().toISOString().slice(0, 10)}.${ext}`;
+}
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+function toText() {
+  const o = collect();
+  const val = v => Array.isArray(v) ? v.join("; ") : v;
+  let out = `# Анкета HARIS SOC\n\nДата: ${new Date().toLocaleDateString("ru-RU")}\n`;
+  S.forEach((s, si) => {
+    out += `\n## ${si}. ${s.t}\n`;
+    s.q.forEach((q, qi) => {
+      out += `\n**${si}.${qi + 1}. ${q.t}**${q.key ? " (ключевой)" : ""}\n`;
+      const lines = [];
+      if (o[q.id]) lines.push(val(o[q.id]));
+      if (q.type === "pair") q.fields.forEach((f, i) => { const v = o[`${q.id}__${i}`]; if (v) lines.push(`${f}: ${v}`); });
+      if (q.type === "matrix") q.rows.forEach((r, i) => { const v = o[`${q.id}__${i}`]; if (v) lines.push(`${r}: ${v}`); });
+      if (o[`${q.id}__other`]) lines.push(`Комментарий: ${o[`${q.id}__other`]}`);
+      out += lines.length ? lines.map(l => `- ${l}`).join("\n") + "\n" : "- нет ответа\n";
+    });
+  });
+  return out;
+}
+document.getElementById("bJson").onclick = () => download(fname("json"), JSON.stringify({form: KEY, date: new Date().toISOString(), answers: collect()}, null, 2), "application/json");
+document.getElementById("bMd").onclick = () => download(fname("md"), toText(), "text/markdown;charset=utf-8");
+document.getElementById("bPrint").onclick = () => window.print();
+document.getElementById("bClear").onclick = () => {
+  const b = document.getElementById("bClear");
+  if (b.dataset.armed) {
+    form.reset(); try { localStorage.removeItem(KEY); } catch (e) {}
+    progress(); b.textContent = "Очистить"; b.classList.remove("armed"); delete b.dataset.armed;
+  } else {
+    b.dataset.armed = "1"; b.classList.add("armed"); b.textContent = "Точно очистить?";
+    setTimeout(() => { b.textContent = "Очистить"; b.classList.remove("armed"); delete b.dataset.armed; }, 3000);
+  }
+};
+</script>
+</body>
+</html>
