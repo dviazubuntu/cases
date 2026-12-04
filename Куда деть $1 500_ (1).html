@@ -1,0 +1,1230 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Куда деть $1 500?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: история по главам. В каждой главе одна простая мысль, одна живая картинка и блок «Как это делает omniprob»; на широком экране текст слева, картинка справа, на телефоне всё в одну колонку */
+:root{
+  --paper:#F2F4F7;
+  --card:#FFFFFF;
+  --ink:#131922;
+  --muted:#596577;
+  --line:#DCE2EA;
+  --dot:#CBD3DE;
+  --how:#E4EAF4;
+  --fund:#2C67D6;
+  --debt:#E09A12;
+  --debt-ink:#8A5700;
+  --debt-soft:#FFF2D6;
+  --inv:#7B4BE3;
+  --loss:#D9433A;
+  --loss-soft:#FCE9E6;
+  --crash:#D6338A;
+  --good:#1E9563;
+  --coin:#E9B730;
+  --on-accent:#1A1306;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Onest","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0D1117;--card:#151B23;--ink:#E7ECF2;--muted:#97A3B4;--line:#27313D;--dot:#34414F;--how:#18212D;
+    --fund:#5E92F2;--debt:#F2B23A;--debt-ink:#F5C463;--debt-soft:#2E2412;--inv:#A27CFF;
+    --loss:#FF6A5E;--loss-soft:#3A1D1B;--crash:#FF5FAE;--good:#3CC488;--coin:#F2C94C;--on-accent:#1A1306;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0D1117;--card:#151B23;--ink:#E7ECF2;--muted:#97A3B4;--line:#27313D;--dot:#34414F;--how:#18212D;
+  --fund:#5E92F2;--debt:#F2B23A;--debt-ink:#F5C463;--debt-soft:#2E2412;--inv:#A27CFF;
+  --loss:#FF6A5E;--loss-soft:#3A1D1B;--crash:#FF5FAE;--good:#3CC488;--coin:#F2C94C;--on-accent:#1A1306;
+  color-scheme:dark;
+}
+
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,6vw,4.3rem);line-height:1.04;letter-spacing:-.02em}
+h2{font-family:var(--display);font-weight:500;font-size:clamp(1.35rem,2.8vw,2.05rem);line-height:1.15;letter-spacing:-.01em}
+h3{font-family:var(--body);font-weight:700;font-size:1.05rem}
+p{margin:0;max-width:62ch}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:1.15rem;line-height:1.5}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3vw,28px);min-width:0}
+.note{font-size:.95rem;color:var(--muted)}
+.t-fund{color:var(--fund)} .t-debt{color:var(--debt-ink)} .t-inv{color:var(--inv)} .t-loss{color:var(--loss)} .t-crash{color:var(--crash)} .t-good{color:var(--good)}
+.c-fund{--c:var(--fund)} .c-debt{--c:var(--debt)} .c-inv{--c:var(--inv)} .c-loss{--c:var(--loss)} .c-crash{--c:var(--crash)}
+.hl{background:linear-gradient(transparent 58%,var(--debt) 58%,var(--debt) 92%,transparent 92%);padding:0 .08em}
+
+/* chapters */
+.ch{padding-block:clamp(48px,8vw,96px);border-top:1px solid var(--line)}
+.ch > .wrap{display:flex;flex-direction:column;gap:28px}
+.ch-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.ch-text{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:880px){.ch-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* "how omniprob does it" note */
+.how{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:16px clamp(20px,4vw,48px);background:var(--how);border-radius:var(--r);padding:clamp(18px,3vw,30px);align-items:start}
+@media (max-width:880px){.how{grid-template-columns:minmax(0,1fr)}}
+.how-head{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
+.how-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:5px 11px 5px 10px;border-radius:99px}
+.how-tag::before{content:"";width:8px;height:8px;background:var(--debt);transform:rotate(45deg);flex:none}
+.how h3{font-family:var(--display);font-weight:500;font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.25}
+.how-body{display:flex;flex-direction:column;gap:14px;min-width:0}
+.how-viz{grid-column:1 / -1;min-width:0}
+
+/* hero */
+.hero{padding-block:clamp(36px,6vw,72px) clamp(40px,6vw,64px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+@media (max-width:880px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.hero-text{display:flex;flex-direction:column;gap:20px;min-width:0}
+.jars{margin:0;max-width:540px;width:100%;justify-self:center}
+.jars svg{width:100%;height:auto;display:block}
+.pill{fill:var(--ink)} .pill-t{fill:var(--paper);font-family:var(--display);font-weight:700;font-size:17px;text-anchor:middle}
+.guide{fill:none;stroke:var(--dot);stroke-width:2;stroke-dasharray:4 6}
+.jar{fill:none;stroke:var(--ink);stroke-width:2.5}
+.jar-bg{fill:var(--card)}
+.liq{fill:var(--c);opacity:.92;animation:slosh 3.6s ease-in-out infinite}
+.jar-rate{font-family:var(--display);font-weight:700;font-size:24px;text-anchor:middle;fill:var(--card)}
+.c-debt .jar-rate{fill:var(--on-accent)}
+.jar-name{font-family:var(--body);font-weight:700;font-size:17px;text-anchor:middle;fill:var(--ink)}
+.jar-sub{font-family:var(--body);font-size:13px;text-anchor:middle;fill:var(--muted)}
+.coin{fill:var(--coin);stroke:var(--debt-ink);stroke-width:2;opacity:0;animation:3.6s cubic-bezier(.45,0,.7,1) infinite}
+.coin.k1{animation-name:toA}.coin.k2{animation-name:toB;animation-delay:1.2s}.coin.k3{animation-name:toC;animation-delay:2.4s}
+.coin.k4{animation-name:toA;animation-delay:1.8s}.coin.k5{animation-name:toB;animation-delay:3s}.coin.k6{animation-name:toC;animation-delay:.6s}
+@keyframes toA{0%{transform:translate(260px,58px);opacity:0}6%{opacity:1}24%{transform:translate(160px,96px)}48%{transform:translate(80px,182px);opacity:1}56%,100%{transform:translate(80px,196px);opacity:0}}
+@keyframes toB{0%{transform:translate(260px,58px);opacity:0}6%{opacity:1}48%{transform:translate(260px,182px);opacity:1}56%,100%{transform:translate(260px,196px);opacity:0}}
+@keyframes toC{0%{transform:translate(260px,58px);opacity:0}6%{opacity:1}24%{transform:translate(360px,96px)}48%{transform:translate(440px,182px);opacity:1}56%,100%{transform:translate(440px,196px);opacity:0}}
+@keyframes slosh{50%{transform:translateY(-9px)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,44px)}
+.stats>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stats b{font-size:clamp(1.3rem,3.4vw,2.1rem);line-height:1.1}
+.stats span{color:var(--muted);font-size:.95rem}
+@media (max-width:620px){.stats{grid-template-columns:minmax(0,1fr)}}
+
+/* option cards */
+.opt-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.opt-cards{grid-template-columns:minmax(0,1fr)}}
+.opt{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.opt-top{font-weight:700;font-size:1.05rem}
+.opt p{color:var(--muted);font-size:.95rem}
+.opt .big{font-size:2rem;line-height:1.1}
+.opt code{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+
+/* diverging charts */
+.dchart{display:flex;flex-direction:column}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.drow:last-child{border-bottom:0}
+.drow .lab{grid-column:1 / -1;font-weight:600;font-size:.98rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.drow .lab small{font-weight:400;color:var(--muted);font-size:.85rem}
+.drow.win .lab::after{content:"лучший вариант";font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--debt);color:var(--on-accent);padding:2px 8px;border-radius:99px}
+.track{position:relative;height:24px}
+.track::before{content:"";position:absolute;top:-6px;bottom:-6px;left:var(--z);width:2px;margin-left:-1px;background:var(--muted);opacity:.7}
+.seg{position:absolute;top:0;height:100%;background:var(--c);border-radius:4px;transition:left .7s cubic-bezier(.2,.8,.2,1),width .7s cubic-bezier(.2,.8,.2,1)}
+.seg.pos{transform-origin:left center}.seg.neg{transform-origin:right center}
+.net{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.val{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-size:.98rem;font-weight:500;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}
+.sw.tick{width:4px;height:16px;border-radius:2px;background:var(--ink)}
+
+/* cash line chart */
+.cash svg{width:100%;height:auto;display:block}
+.cash .zone{fill:var(--loss-soft)}
+.cash .zero{stroke:var(--muted);stroke-width:1.5}
+.cash .grid{stroke:var(--line);stroke-width:1}
+.cash .vline{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5}
+.cash .ln{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.cash .ln.f{stroke:var(--fund)} .cash .ln.d{stroke:var(--debt)}
+.cash text{font-family:var(--mono);font-size:12px;fill:var(--muted)}
+.cash .zl{font-family:var(--body);font-size:14px;font-weight:700;fill:var(--loss)}
+.cash .ev{font-family:var(--body);font-size:14px;font-weight:700;fill:var(--ink)}
+.triggers{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:.95rem;font-weight:500}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--loss);flex:none}
+.chip.plan{border:1.5px dashed var(--debt-ink)}
+.chip.plan i{background:var(--debt)}
+
+/* causes diagram */
+.causes{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,.75fr);align-items:center}
+.causes .list{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.causes .result{background:var(--card);border:2px solid var(--loss);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.causes .result b{font-family:var(--display);color:var(--loss);font-size:1.3rem}
+.arr{height:3px;width:100%;background:repeating-linear-gradient(90deg,var(--muted) 0 7px,transparent 7px 14px);animation:flowR .9s linear infinite;align-self:center}
+@media (max-width:620px){
+  .causes{grid-template-columns:minmax(0,1fr)}
+  .causes .arr{width:3px;height:26px;justify-self:center;background:repeating-linear-gradient(180deg,var(--muted) 0 7px,transparent 7px 14px);animation-name:flowD;margin-block:8px}
+}
+
+/* family */
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.people{grid-template-columns:minmax(0,1fr)}}
+.person{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:12px;padding:12px 14px;min-width:0}
+.ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--card);background:var(--c);flex:none}
+.person b{display:block}
+.person span{color:var(--muted);font-size:.9rem}
+.debts{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.debt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.debt .dn{font-weight:600}
+.debt .dn small{font-weight:400;color:var(--muted);margin-left:6px}
+.debt .dr{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.debt .db{grid-column:1 / -1;height:12px;border-radius:6px;background:var(--paper);overflow:hidden}
+.debt .db i{display:block;height:100%;width:var(--w);background:var(--muted);border-radius:6px;transform-origin:left center}
+.debt.top .db i{background:var(--debt)}
+.debt.top .dr{color:var(--debt-ink)}
+.ftag{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.ftag.var{border-color:var(--loss);color:var(--loss)}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rules li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:10px;padding:10px 14px}
+.rules .then{font-weight:700;white-space:nowrap}
+.rules .if{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:6px}
+@media (max-width:520px){.rules li{grid-template-columns:minmax(0,1fr)}}
+.bills{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.bills i{width:16px;height:20px;border-radius:3px;background:var(--dot);flex:none}
+.bills i.up{background:var(--loss)}
+.bills i.new{background:repeating-linear-gradient(135deg,var(--muted) 0 2px,transparent 2px 5px);outline:1.5px solid var(--muted);outline-offset:-1.5px;animation:blink 1.4s steps(2,jump-none) infinite}
+
+/* board: other people */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);grid-template-areas:"ana house econ" "luis house bills";gap:34px}
+.src{position:relative;display:flex;flex-direction:column;gap:12px}
+.src.a{grid-area:ana}.src.l{grid-area:luis}.src.e{grid-area:econ}.src.b{grid-area:bills}
+.flow{position:absolute;top:50%;height:3px;width:34px;background:repeating-linear-gradient(90deg,var(--muted) 0 7px,transparent 7px 14px);animation:flowR .9s linear infinite}
+.src.a .flow,.src.l .flow{right:-35px}
+.src.e .flow,.src.b .flow{left:-35px;animation-name:flowL}
+@keyframes flowR{to{background-position:14px 0}}
+@keyframes flowL{to{background-position:-14px 0}}
+@keyframes flowD{to{background-position:0 14px}}
+.join{display:none;align-items:center;justify-content:center;gap:10px;font-weight:600;color:var(--muted)}
+.join::before,.join::after{content:"";height:2px;flex:1;background:repeating-linear-gradient(90deg,var(--muted) 0 7px,transparent 7px 14px)}
+.house{grid-area:house;align-self:center;border:2px solid var(--ink);display:flex;flex-direction:column;gap:14px}
+.house svg{width:64px;height:64px}
+@media (max-width:920px){
+  .board{grid-template-columns:minmax(0,1fr);grid-template-areas:"ana" "luis" "econ" "bills" "join" "house";gap:16px}
+  .flow{display:none}
+  .join{display:flex;grid-area:join}
+}
+.dots{display:flex;flex-wrap:wrap;gap:2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--dot);flex:none}
+.dots i.r{background:var(--loss);animation:pulse 1.8s ease-in-out infinite}
+.dots.lg i{width:9px;height:9px}
+.dots.fresh i{animation:pop .35s both;animation-delay:var(--d)}
+@keyframes pulse{50%{transform:scale(1.7)}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+.out{display:flex;flex-direction:column;gap:2px;border-top:1px dashed var(--line);padding-top:10px}
+.out div{display:flex;justify-content:space-between;gap:10px;font-size:.95rem}
+.out b{font-family:var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.lamp{display:flex;align-items:center;gap:8px;font-size:.88rem;min-width:0}
+.lamp i{width:12px;height:12px;border-radius:50%;background:var(--good);flex:none}
+.lamp.w i{background:var(--loss);animation:blink 1.4s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.25}}
+.cat{display:flex;align-items:center;gap:10px;font-size:.95rem}
+.arrow{font-family:var(--display);font-weight:700;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--paper)}
+.arrow.up{color:var(--loss)}
+.metric{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.metric span{font-size:.95rem}
+.metric b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.metric small{grid-column:1 / -1;color:var(--muted);font-size:.82rem;margin-top:-2px}
+.mbar{grid-column:1 / -1;height:10px;border-radius:5px;background:var(--paper);overflow:hidden}
+.mbar i{display:block;height:100%;width:var(--w);background:var(--loss);border-radius:5px;transform-origin:left center;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+
+/* chain of reasoning */
+.chain{display:flex;align-items:stretch;gap:0}
+.step{flex:1 1 0;min-width:0;background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.step b{font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.15}
+.step.last{border:2px solid var(--loss)}
+.chain .arr{flex:0 0 30px;width:30px}
+@media (max-width:760px){
+  .chain{flex-direction:column}
+  .chain .arr{flex:0 0 24px;width:3px;height:24px;align-self:center;background:repeating-linear-gradient(180deg,var(--muted) 0 7px,transparent 7px 14px);animation-name:flowD}
+}
+
+/* segmented controls */
+.seg-ctl{display:flex;flex-wrap:wrap;gap:8px}
+.seg-ctl button,.btn{font:inherit;font-weight:600;font-size:.95rem;padding:9px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.seg-ctl button:hover,.btn:hover{border-color:var(--ink)}
+.seg-ctl button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--fund);outline-offset:2px}
+
+/* universes */
+.u-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px}
+@media (max-width:620px){.u-layout{grid-template-columns:minmax(0,1fr)}}
+.u-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:340px;width:100%}
+.u,.fh{aspect-ratio:1;background:var(--dot);clip-path:polygon(50% 0,100% 42%,100% 100%,0 100%,0 42%);position:relative;transition:background .35s ease}
+.u.sf{background:var(--loss)}
+.u.cr::after{content:"";position:absolute;left:31%;right:31%;top:48%;bottom:12%;border-radius:50%;background:var(--crash);box-shadow:0 0 0 2px var(--card)}
+.u-sum{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.sl small{grid-column:1;color:var(--muted);font-family:var(--mono);font-size:.8rem}
+.sl b{font-family:var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl.tot{border-bottom:0;padding-top:4px}
+.sl.tot span{font-weight:700}
+.sl.tot b{font-size:1.5rem}
+
+/* verdict */
+.callouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.callouts{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--c);padding:4px 0 4px 14px;font-size:.96rem;min-width:0}
+.callout b{display:block;margin-bottom:2px}
+.margin{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--debt-soft);border-radius:var(--r);padding:16px 20px}
+.margin .num{font-size:clamp(1.8rem,4vw,2.6rem);color:var(--debt-ink)}
+.margin p{flex:1 1 260px}
+
+/* recommendation badge */
+.rec{display:inline-flex;align-items:center;gap:10px;background:var(--c);color:var(--card);border-radius:99px;padding:9px 18px;font-weight:600;transition:background .4s}
+.rec.c-debt{color:var(--on-accent)}
+.rec b{font-family:var(--display);font-weight:700}
+
+/* sizer */
+.sizer-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:18px;align-items:start}
+@media (max-width:700px){.sizer-body{grid-template-columns:minmax(0,1fr)}}
+.sizer-body .dots{min-height:120px;align-content:flex-start}
+.cap{font-size:.95rem;margin-bottom:10px}
+.cap b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.metrics{display:flex;flex-direction:column;gap:14px}
+.row-end{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+
+/* watch timeline */
+.watch{display:flex;flex-direction:column;gap:8px}
+.w-row{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px}
+.w-day{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.w-ev{font-weight:600}
+.w-res{color:var(--muted);font-size:.93rem}
+.w-row.hit{background:var(--debt);color:var(--on-accent)}
+.w-row.hit .w-day,.w-row.hit .w-res{color:var(--on-accent)}
+.w-row.hit .w-res{font-weight:700}
+@media (max-width:620px){.w-row{grid-template-columns:52px minmax(0,1fr)} .w-res{grid-column:2}}
+.play .w-row{animation:slidein .5s cubic-bezier(.2,.8,.2,1) both}
+.play .w-row:nth-child(2){animation-delay:.6s}
+.play .w-row:nth-child(3){animation-delay:1.2s}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}}
+
+/* families */
+.fam{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;max-width:560px;margin-top:18px}
+@media (max-width:520px){.fam{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.fh{background:var(--c,var(--dot));transition:background .5s ease}
+.fam-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.fc{border-radius:12px;background:var(--paper);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fc b{font-size:1.8rem;line-height:1.1}
+.fc span{font-size:.88rem;color:var(--muted)}
+.bullets{display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
+.bullets li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;max-width:62ch}
+.bullets li::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c,var(--ink));margin-top:.5em}
+
+/* speed */
+.race-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:14px}
+.timer{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.lane{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 12px;align-items:center;margin-bottom:14px}
+.lane-l{font-weight:600}
+.lane-t{position:relative;height:28px;background:var(--paper);border-radius:8px;overflow:hidden}
+.lane-t i{position:absolute;left:0;top:0;bottom:0;min-width:6px;border-radius:8px;background:var(--muted)}
+.race.done-old .lane.old .lane-t i{background:var(--loss)}
+.lane.new .lane-t i{background:var(--debt)}
+.lane-r{grid-column:2;font-family:var(--mono);font-size:.88rem}
+.race.done-old .lane.old .lane-r{color:var(--loss)}
+.race.done-new .lane.new .lane-r{color:var(--good)}
+.ticks{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px}
+.ticks div{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+@media (max-width:520px){.lane,.ticks{grid-template-columns:minmax(0,1fr)} .lane-r{grid-column:1} .ticks>span{display:none}}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--muted);font-size:.85rem}
+tbody tr:last-child td{border-bottom:0}
+td.fast{color:var(--debt-ink);font-weight:700}
+td.fail{color:var(--loss);font-weight:600}
+.sq-wrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:520px){.sq-wrap{grid-template-columns:minmax(0,1fr)}}
+.sq-big{position:relative;width:100%;max-width:220px;aspect-ratio:1;border-radius:6px;background-color:var(--paper);background-image:radial-gradient(var(--dot) 1px,transparent 1.4px);background-size:7px 7px;border:1px solid var(--line)}
+.sq-small{position:absolute;left:62%;top:34%;width:3.06%;aspect-ratio:1;background:var(--debt);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--debt) 70%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+.sq-txt{display:flex;flex-direction:column;gap:10px}
+.sq-txt b{font-size:1.6rem;line-height:1.1}
+
+/* fold visual */
+.fold{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.fold{grid-template-columns:minmax(0,1fr)}}
+.fold figure{margin:0;background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fold svg{width:100%;max-width:300px;height:auto;display:block;align-self:center}
+.fold figcaption{font-size:.92rem}
+.fold figcaption b{display:block}
+.fl{stroke:var(--dot);stroke-width:.8}
+.fd{fill:var(--muted)}
+.fd.m{transform:translate(var(--x),var(--y));animation:fold 4s cubic-bezier(.5,0,.3,1) infinite}
+.hub{fill:var(--debt)}
+.hub-t{font-family:var(--display);font-weight:700;font-size:15px;fill:var(--on-accent);text-anchor:middle}
+.hubg.m{transform-box:fill-box;transform-origin:center;animation:hubpulse 4s ease-in-out infinite}
+@keyframes fold{0%,18%{transform:translate(var(--x),var(--y));opacity:1}62%{transform:translate(0px,0px);opacity:1}68%,100%{transform:translate(0px,0px);opacity:0}}
+@keyframes hubpulse{0%,58%{transform:scale(1)}66%{transform:scale(1.22)}78%,100%{transform:scale(1)}}
+
+/* limits & final */
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.limits{grid-template-columns:minmax(0,1fr)}}
+.limit{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
+.limit p{color:var(--muted);font-size:.96rem}
+.final{background:var(--ink);color:var(--paper);border-radius:22px;padding:clamp(24px,5vw,48px);display:flex;flex-direction:column;gap:18px}
+.final .eyebrow{color:color-mix(in srgb,var(--paper) 65%,transparent)}
+.final p{font-family:var(--display);font-weight:500;font-size:clamp(1.15rem,2.6vw,1.65rem);line-height:1.35;max-width:46ch;text-wrap:pretty}
+.final .hl{background:var(--debt);color:var(--on-accent);padding:0 .22em;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+footer{padding-block:28px 48px;color:var(--muted);font-size:.9rem}
+footer a{color:inherit}
+
+/* scroll-in replays (everything is complete at rest) */
+.play .seg{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.play .seg:nth-child(2){animation-delay:.25s}
+.play .seg:nth-child(3){animation-delay:.45s}
+.play .net{animation:fadein .4s .9s both}
+.play .ln{animation:draw 1.8s ease-in-out both}
+.play .ln.d{animation-delay:.5s}
+.play .debt .db i,.play .mbar i{animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+.play .debt:nth-child(2) .db i{animation-delay:.1s}.play .debt:nth-child(3) .db i{animation-delay:.2s}.play .debt:nth-child(4) .db i{animation-delay:.3s}
+.play .step{animation:slidein .5s cubic-bezier(.2,.8,.2,1) both}
+.play .step:nth-of-type(2){animation-delay:.35s}.play .step:nth-of-type(3){animation-delay:.7s}.play .step:nth-of-type(4){animation-delay:1.05s}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<header class="hero wrap">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <div class="eyebrow">Кейс omniprob · личные финансы · на пальцах</div>
+      <h1>Куда деть <span class="hl">$1&nbsp;500</span> в&nbsp;месяц?</h1>
+      <p class="lead">Финансовое приложение каждый месяц подсказывает семье, что делать с оставшимися деньгами. Разберём один совет для одной семьи и увидим, почему для него системе нужны данные ещё о&nbsp;2&nbsp;000 других семей.</p>
+    </div>
+    <figure class="jars" aria-label="Каждый месяц $1 500 можно положить в одну из трёх банок: подушка 4,5%, кредитка 22%, инвестиции 8%">
+      <svg viewBox="0 0 520 372" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <path id="jarP" d="M24 0h72v16c0 5 3 9 8 12 10 7 16 18 16 32v78c0 12-10 22-22 22H22C10 160 0 150 0 138V60c0-14 6-25 16-32 5-3 8-7 8-12z"/>
+          <clipPath id="jarClip"><use href="#jarP"/></clipPath>
+        </defs>
+        <path class="guide" d="M260 56 Q160 90 80 156"/>
+        <path class="guide" d="M260 56 L260 156"/>
+        <path class="guide" d="M260 56 Q360 90 440 156"/>
+        <rect class="pill" x="168" y="8" width="184" height="46" rx="23"/>
+        <text class="pill-t" x="260" y="37">+$1 500 / мес</text>
+        <g class="c-fund" transform="translate(20 160)">
+          <use href="#jarP" class="jar-bg"/>
+          <g clip-path="url(#jarClip)"><rect class="liq" x="-4" y="78" width="128" height="100"/></g>
+          <use href="#jarP" class="jar"/>
+          <text class="jar-rate" x="60" y="128">4,5%</text>
+          <text class="jar-name" x="60" y="186">Подушка</text>
+          <text class="jar-sub" x="60" y="206">накопительный счёт</text>
+        </g>
+        <g class="c-debt" transform="translate(200 160)">
+          <use href="#jarP" class="jar-bg"/>
+          <g clip-path="url(#jarClip)"><rect class="liq" style="animation-delay:-1.2s" x="-4" y="78" width="128" height="100"/></g>
+          <use href="#jarP" class="jar"/>
+          <text class="jar-rate" x="60" y="128">22%</text>
+          <text class="jar-name" x="60" y="186">Кредитка</text>
+          <text class="jar-sub" x="60" y="206">гасить долг</text>
+        </g>
+        <g class="c-inv" transform="translate(380 160)">
+          <use href="#jarP" class="jar-bg"/>
+          <g clip-path="url(#jarClip)"><rect class="liq" style="animation-delay:-2.4s" x="-4" y="78" width="128" height="100"/></g>
+          <use href="#jarP" class="jar"/>
+          <text class="jar-rate" x="60" y="128">8%</text>
+          <text class="jar-name" x="60" y="186">Инвестиции</text>
+          <text class="jar-sub" x="60" y="206">акции и облигации</text>
+        </g>
+        <circle class="coin k1" r="10"/><circle class="coin k2" r="10"/><circle class="coin k3" r="10"/>
+        <circle class="coin k4" r="10"/><circle class="coin k5" r="10"/><circle class="coin k6" r="10"/>
+      </svg>
+    </figure>
+  </div>
+  <div class="stats">
+    <div><b class="num">2&nbsp;000</b><span>семей в приложении</span></div>
+    <div><b class="num">119&nbsp;460</b><span>объектов в графе данных</span></div>
+    <div><b class="num">2&nbsp;сек</b><span>на один личный совет</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. options -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Три варианта</div>
+          <h2>Что даёт каждый вариант в спокойный год</h2>
+        </div>
+        <div class="ch-text">
+          <p>За год у семьи набирается $18&nbsp;000. Деньги копятся постепенно: в январе на счёте $1&nbsp;500, к декабрю $18&nbsp;000. В среднем за год «работает» половина, то есть $9&nbsp;000. От неё и считаем выгоду.</p>
+        </div>
+      </div>
+      <div class="opt-cards">
+        <article class="opt c-fund">
+          <div class="opt-top">Копить подушку</div>
+          <p>Держать на накопительном счёте под 4,5%</p>
+          <b class="num big t-fund">+$405</b>
+          <code>$9 000 × 4,5%</code>
+        </article>
+        <article class="opt c-debt">
+          <div class="opt-top">Гасить кредитку</div>
+          <p>Самый дорогой долг семьи, 22% годовых. Выгода в процентах, которые не придётся платить</p>
+          <b class="num big t-debt">+$1&nbsp;980</b>
+          <code>$9 000 × 22%</code>
+        </article>
+        <article class="opt c-inv">
+          <div class="opt-top">Инвестировать</div>
+          <p>Купить акции и облигации, в среднем рынок даёт 8% в год</p>
+          <b class="num big t-inv">+$720</b>
+          <code>$9 000 × 8%</code>
+        </article>
+      </div>
+      <div class="panel stack" data-anim>
+        <h3>А теперь два плохих сценария на той же шкале</h3>
+        <div class="dchart" id="riskChart"></div>
+        <p class="note">Один провал стоит в 5 раз больше, чем самый большой выигрыш. Поэтому главный вопрос не «сколько заработаем», а «насколько вероятен провал».</p>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Каждый вариант получает оценку в долларах, а не правило</h3></div>
+        <div class="how-body">
+          <p>Таблица в Excel сказала бы «сначала гаси кредитку под 22%, потом инвестируй» и на этом остановилась. omniprob оценивает каждый вариант в долларах и складывает три вещи: сколько план принесёт в спокойный год, во что обойдётся обвал рынка и во что обойдётся кассовый разрыв.</p>
+          <p>Каждый плохой исход взвешивается по тому, насколько он вероятен именно для этой семьи. Побеждает вариант с лучшим итогом.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. shortfall -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Главный враг</div>
+          <h2>Кассовый разрыв: деньги кончились внезапно</h2>
+          <p>Тогда приходится занимать по ставке кредитки, платить штрафы и продавать акции в минус. Обходится это в $10&nbsp;300. Три причины, по которым так бывает:</p>
+          <div class="triggers">
+            <span class="chip"><i></i>Кто-то потерял работу</span>
+            <span class="chip"><i></i>Подорожали счета</span>
+            <span class="chip"><i></i>Подскочил платёж по кредиту</span>
+          </div>
+          <p>Подушка от этого защищает: деньги лежат под рукой. Деньги, отправленные на кредитку или в акции, быстро не вернёшь.</p>
+        </div>
+        <div class="panel stack cash" data-anim>
+          <h3>Свободные деньги семьи за год, если в середине года Ану уволят</h3>
+          <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Линия подушки растёт до $9 000, после увольнения падает, но остаётся выше нуля. Линия кредитки стоит на нуле, после увольнения уходит в минус до −$9 000.">
+            <rect class="zone" x="50" y="150" width="570" height="120"/>
+            <line class="grid" x1="50" y1="30" x2="620" y2="30"/>
+            <line class="grid" x1="50" y1="90" x2="620" y2="90"/>
+            <line class="grid" x1="50" y1="210" x2="620" y2="210"/>
+            <line class="zero" x1="50" y1="150" x2="620" y2="150"/>
+            <text x="44" y="34" text-anchor="end">+10к</text>
+            <text x="44" y="154" text-anchor="end">$0</text>
+            <text x="44" y="274" text-anchor="end">−10к</text>
+            <text x="50" y="292">старт</text>
+            <text x="192.5" y="292" text-anchor="middle">3 мес</text>
+            <text x="335" y="292" text-anchor="middle">6 мес</text>
+            <text x="477.5" y="292" text-anchor="middle">9 мес</text>
+            <text x="620" y="292" text-anchor="end">12 мес</text>
+            <text class="zl" x="60" y="260">Кассовый разрыв: в долг под 22%</text>
+            <line class="vline" x1="335" y1="22" x2="335" y2="270"/>
+            <text class="ev" x="343" y="20">Ану уволили</text>
+            <path class="ln f" pathLength="1" d="M50 150 L97.5 132 L145 114 L192.5 96 L240 78 L287.5 60 L335 42 L382.5 60 L430 78 L477.5 96 L525 114 L572.5 132 L620 150"/>
+            <path class="ln d" pathLength="1" d="M50 150 L335 150 L382.5 168 L430 186 L477.5 204 L525 222 L572.5 240 L620 258"/>
+          </svg>
+          <div class="legend">
+            <span class="c-fund"><i class="sw"></i>Копили подушку: дотянули до конца года</span>
+            <span class="c-debt"><i class="sw"></i>Всё отдали на кредитку: сразу снова в долгах</span>
+          </div>
+          <p class="note">Схема, чтобы понять механику. Это не результат расчёта.</p>
+        </div>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Кассовый разрыв описан как причина и следствие</h3></div>
+        <div class="how-body">
+          <p>Для omniprob ситуация «деньги кончились» является событием со своими причинами. Ему нужны четыре вводных: упадёт ли доход, вырастут ли счета, подскочит ли платёж по кредиту и что семья сделала с деньгами. Деньги под рукой снижают шанс разрыва, деньги на кредитке или в акциях нет.</p>
+          <div class="causes">
+            <div class="list">
+              <span class="chip"><i></i>Упадёт доход?</span>
+              <span class="chip"><i></i>Вырастут счета?</span>
+              <span class="chip"><i></i>Подскочит платёж по кредиту?</span>
+              <span class="chip plan"><i></i>Деньги под рукой или заморожены?</span>
+            </div>
+            <span class="arr" aria-hidden="true"></span>
+            <div class="result"><span>Шанс</span><b>кассового разрыва</b><span class="muted">стоит $10&nbsp;300</span></div>
+          </div>
+          <p>Первые три вводные система вычисляет из данных. Об этом следующие разделы.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. family -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Наша семья</div>
+          <h2>Знакомьтесь: семья Гарсия</h2>
+          <p>Обычная американская семья. После всех трат остаётся $1&nbsp;500 в месяц. У семьи 30 регулярных счетов и 18 инвестиций в шести типах активов.</p>
+          <p>Обратите внимание на плавающие ставки: при росте ставок в стране такие платежи подскакивают.</p>
+        </div>
+        <div class="panel stack" data-anim>
+          <div class="people">
+            <div class="person c-fund"><span class="ava">А</span><div><b>Ана</b><span>авиакомпания Skyline Air</span></div></div>
+            <div class="person c-inv"><span class="ava">Л</span><div><b>Луис</b><span>клиника, медицина</span></div></div>
+          </div>
+          <h3 style="margin-top:8px">Долги семьи, по ставке</h3>
+          <div class="debts">
+            <div class="debt"><span class="dn">Ипотека<small>$310&nbsp;000</small></span><span class="dr">3,1%</span><div class="db" style="--w:14.1%"><i></i></div><span class="ftag">фиксированная</span></div>
+            <div class="debt"><span class="dn">Кредитная линия под залог дома<small>$42&nbsp;000</small></span><span class="dr">8,9%</span><div class="db" style="--w:40.5%"><i></i></div><span class="ftag var">плавающая</span></div>
+            <div class="debt"><span class="dn">Автокредит<small>$18&nbsp;000</small></span><span class="dr">6,4%</span><div class="db" style="--w:29.1%"><i></i></div><span class="ftag">фиксированная</span></div>
+            <div class="debt top"><span class="dn">Кредитная карта<small>$9&nbsp;500</small></span><span class="dr">22%</span><div class="db" style="--w:100%"><i></i></div><span class="ftag var">плавающая · самый дорогой долг</span></div>
+          </div>
+        </div>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Много записей, несколько простых правил</h3></div>
+        <div class="how-body">
+          <p>Семья состоит не из одной записи: два человека, четыре долга, 30 счетов и 18 инвестиций. omniprob сводит их простыми правилами:</p>
+          <ul class="rules">
+            <li><span><span class="if">если</span>кто-то из семьи потерял работу</span><span class="then t-loss">удар по доходу</span></li>
+            <li><span><span class="if">если</span>хотя бы 25% счетов подорожали на 8% и больше</span><span class="then t-loss">давление счетов</span></li>
+            <li><span><span class="if">если</span>подскочил платёж хотя бы по одному кредиту</span><span class="then t-loss">давление долгов</span></li>
+            <li><span><span class="if">если</span>хотя бы 40% инвестиций сильно просели</span><span class="then t-loss">просадка рынка</span></li>
+          </ul>
+          <p>Недостающие данные не выбрасываются. Из 26 известных счетов Гарсия подорожали уже 5, а правилу нужно 8 из 30. Ещё 4 счёта новые, без истории цен. Поэтому omniprob считает шанс, что подорожали 3 из этих 4. Получается 26%.</p>
+          <div class="bills" role="img" aria-label="30 счетов: 5 подорожали, 21 без изменений, 4 новых без истории"></div>
+          <div class="legend"><span class="c-loss"><i class="sw"></i>подорожал на 8%+</span><span><i class="sw" style="background:var(--dot)"></i>не изменился</span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--muted) 0 2px,transparent 2px 5px)"></i>новый, неизвестно</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 4. others -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Главная фишка</div>
+          <h2>Совет зависит от чужих людей</h2>
+        </div>
+        <div class="ch-text">
+          <p>Уволят ли Ану? Подорожает ли жизнь? Подскочат ли платежи? По данным самой семьи этого не понять. Ответы лежат в данных других пользователей приложения и в экономике. Система связывает всё это в один граф: люди, работодатели, отрасли, цены, кредиты, рынки.</p>
+          <p class="note">Как читать проценты: 30% значит «в 30 случаях из 100».</p>
+        </div>
+      </div>
+      <div class="board" data-anim>
+        <div class="panel src a">
+          <div class="eyebrow">Коллеги Аны · Skyline Air</div>
+          <div class="dots" id="anaDots" role="img" aria-label="421 точка, 32 красные"></div>
+          <p>421 сотрудник пользуется приложением. <b class="t-loss">32 уволены</b> за последние 3 месяца.</p>
+          <div class="out"><div><span>Компания в беде</span><b class="t-loss">100%</b></div><div><span>Ана потеряет работу</span><b class="t-loss">30%</b></div></div>
+          <span class="flow" aria-hidden="true"></span>
+        </div>
+        <div class="panel src l">
+          <div class="eyebrow">Коллеги Луиса · клиника</div>
+          <div class="dots lg" id="luisDots" role="img" aria-label="23 точки, ни одной красной"></div>
+          <p>23 коллеги в приложении. Никого не уволили.</p>
+          <div class="out"><div><span>Клиника в беде</span><b class="t-good">2%</b></div><div><span>Луис потеряет работу</span><b class="t-good">3,5%</b></div></div>
+          <span class="flow" aria-hidden="true"></span>
+        </div>
+        <div class="panel src e">
+          <div class="eyebrow">Экономика США</div>
+          <div class="lamps">
+            <div class="lamp w"><i></i>Заявки на пособие</div>
+            <div class="lamp w"><i></i>Деловая активность</div>
+            <div class="lamp w"><i></i>Кривая доходности</div>
+            <div class="lamp w"><i></i>Рынок жилья</div>
+            <div class="lamp"><i></i>Настроения людей</div>
+            <div class="lamp"><i></i>Кредитование</div>
+          </div>
+          <p>4 из 6 индикаторов горят красным, увольнения идут во многих отраслях. Инфляция 4,6%, ставка ФРС +0,5%.</p>
+          <div class="out"><div><span>Рецессия</span><b class="t-loss">98%</b></div><div><span>Ставки растут</span><b class="t-loss">100%</b></div></div>
+          <span class="flow" aria-hidden="true"></span>
+        </div>
+        <div class="panel src b">
+          <div class="eyebrow">Чужие счета · 70&nbsp;000 счетов</div>
+          <div class="cat"><span class="arrow up">↑</span><span><b>Коммуналка</b> подорожала у тысяч семей</span></div>
+          <div class="cat"><span class="arrow">→</span><span><b>Рестораны</b> стоят на месте у всех</span></div>
+          <p>У самих Гарсия подорожали 5 из 26 счетов, ещё 4 счёта новые, без истории.</p>
+          <div class="out"><div><span>Цены на коммуналку растут</span><b class="t-loss">100%</b></div><div><span>Цены в ресторанах растут</span><b class="t-good">0%</b></div></div>
+          <span class="flow" aria-hidden="true"></span>
+        </div>
+        <div class="join">всё стекается в одну семью</div>
+        <div class="panel house">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30 L32 8 L56 30 V56 H8 Z" fill="var(--debt)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="38" width="12" height="18" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/></svg>
+          <div><div class="eyebrow">Итог для семьи</div><h3 style="font-family:var(--display);font-size:1.3rem;margin-top:4px">Гарсия</h3></div>
+          <div class="metric"><span>Потеряют доход</span><b class="t-loss">32,5%</b><div class="mbar" style="--w:32.5%"><i></i></div><small>Ана 30% или Луис 3,5%</small></div>
+          <div class="metric"><span>Скакнут платежи по кредитам</span><b class="t-loss">94%</b><div class="mbar" style="--w:94%"><i></i></div><small>кредитка и линия под залог дома с плавающей ставкой</small></div>
+          <div class="metric"><span>Заметно вырастут счета</span><b class="t-loss">26%</b><div class="mbar" style="--w:26%"><i></i></div></div>
+          <div class="metric"><span>Сильно просядут инвестиции</span><b class="t-loss">42%</b><div class="mbar" style="--w:42%"><i></i></div></div>
+        </div>
+      </div>
+      <aside class="how" data-anim>
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Система идёт по связям между людьми</h3></div>
+        <div class="how-body">
+          <p>omniprob читает граф в обе стороны. Увольнения коллег говорят, что работодатель в беде, а работодатель в беде повышает риск для Аны. Про рецессию системе никто не сообщает: она выводит её сама из шести индикаторов и увольнений в разных отраслях. Твёрдые факты вроде инфляции 4,6% идут в расчёт как достоверные.</p>
+          <p>Всю эту цепочку система строит из графа сама. Никто не связывает её вручную для каждой семьи.</p>
+        </div>
+        <div class="how-viz chain">
+          <div class="step"><span>Уволены коллеги</span><b>32 из 421</b></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="step"><span>Skyline Air в беде</span><b>100%</b></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="step"><span>Ана потеряет работу</span><b>30%</b></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="step last"><span>Семья потеряет доход</span><b class="t-loss">32,5%</b><span class="muted">Ана 30% или Луис 3,5%</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 5. universes -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Как считается «в среднем»</div>
+          <h2>100 параллельных вселенных</h2>
+          <p>Представьте 100 одинаковых семей Гарсия. У каждой год сложится по-своему: кого-то уволят, кого-то нет. Система считает, сколько из них попадут в беду при каждом варианте, и выводит средний итог на одну семью.</p>
+          <p>Переключайте варианты и смотрите, сколько домиков краснеет.</p>
+        </div>
+        <div class="panel">
+          <div class="seg-ctl" id="uCtl" role="group" aria-label="Вариант">
+            <button type="button" id="u-fund" data-k="fund" aria-pressed="false">Копить подушку</button>
+            <button type="button" id="u-debt" data-k="debt" aria-pressed="true">Гасить кредитку</button>
+            <button type="button" id="u-inv" data-k="inv" aria-pressed="false">Инвестировать</button>
+          </div>
+          <div class="u-layout">
+            <div class="u-grid" id="uGrid" aria-hidden="true"></div>
+            <div class="u-sum" id="uSum" aria-live="polite"></div>
+          </div>
+          <div class="legend" style="margin-top:16px">
+            <span><i class="sw" style="background:var(--dot)"></i>год прошёл нормально</span>
+            <span class="c-loss"><i class="sw"></i>деньги кончились, −$10&nbsp;300</span>
+            <span class="c-crash"><i class="sw" style="border-radius:50%"></i>рынок обвалился, −$5&nbsp;400</span>
+          </div>
+        </div>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Точные шансы, без бросания кубиков</h3></div>
+        <div class="how-body">
+          <p>На самом деле omniprob не проигрывает 100 лет. Он точно вычисляет шанс каждого исхода и умножает его на цену в долларах: шанс 26,9% потерять $10&nbsp;300 даёт в среднем −$2&nbsp;773. 100 домиков нужны только для того, чтобы показать эти шансы картинкой.</p>
+          <p>Расчёт точный, поэтому на один и тот же вопрос всегда один и тот же ответ.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 6. verdict -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Итог</div>
+          <h2>Совет: гасить кредитку. Но с минимальным перевесом</h2>
+        </div>
+        <div class="ch-text">
+          <p>Все три варианта в минусе, потому что год ожидается тяжёлый. Выбираем тот, где минус меньше.</p>
+        </div>
+      </div>
+      <div class="panel stack" data-anim>
+        <div class="dchart" id="verdictChart"></div>
+        <div class="legend">
+          <span class="c-debt"><i class="sw"></i>доход в спокойный год</span>
+          <span class="c-loss"><i class="sw"></i>средняя цена кассового разрыва</span>
+          <span class="c-crash"><i class="sw"></i>средняя цена обвала рынка</span>
+          <span><i class="sw tick"></i>итог</span>
+        </div>
+      </div>
+      <div class="callouts">
+        <div class="callout c-debt"><b>Гасить кредитку</b>Больше всех зарабатывает в спокойный год, но риск остаться без денег 27%.</div>
+        <div class="callout c-fund"><b>Копить подушку</b>Риск вдвое ниже, 13,6%. Но зарабатывает всего $405.</div>
+        <div class="callout c-inv"><b>Инвестировать</b>В этом году плохая идея: с вероятностью 42% портфель сильно просядет.</div>
+      </div>
+      <div class="margin">
+        <span class="num">$203</span>
+        <p>Вот и весь перевес кредитки над подушкой за год: +$1&nbsp;575 дохода против −$1&nbsp;372 дополнительного риска. Больше всего на результат влияет риск, что семья потеряет доход.</p>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Система показывает, как пришла к ответу</h3></div>
+        <div class="how-body">
+          <p>Вместе с ответом omniprob выдаёт разбивку по каждой статье, перевес над вторым местом и главный фактор. Любой может проверить, почему совет именно такой. Это не чёрный ящик, и это важно, когда речь идёт о чужих деньгах.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 7. crowd -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Эффект толпы</div>
+          <h2>Та же семья, другой совет</h2>
+          <p>Данные Гарсия во всех четырёх случаях одинаковые до последнего доллара. Меняется только то, сколько ещё людей пользуется приложением, а значит, сколько коллег Аны и Луиса видит система.</p>
+          <p>Правило «гаси самый дорогой долг» этого не увидит никогда: нужные сигналы лежат в чужих записях.</p>
+        </div>
+        <div class="panel" id="sizer">
+          <div class="eyebrow" style="margin-bottom:10px">Семей в приложении</div>
+          <div class="seg-ctl" id="szCtl" role="group" aria-label="Семей в приложении">
+            <button type="button" id="sz-0" data-i="0" aria-pressed="false">40</button>
+            <button type="button" id="sz-1" data-i="1" aria-pressed="false">200</button>
+            <button type="button" id="sz-2" data-i="2" aria-pressed="false">500</button>
+            <button type="button" id="sz-3" data-i="3" aria-pressed="true">2&nbsp;000</button>
+          </div>
+          <div class="sizer-body">
+            <div>
+              <div class="cap">Коллег Аны в приложении: <b id="szUsers">421</b> · уволены: <b class="t-loss" id="szLaid">32</b></div>
+              <div class="dots" id="szDots"></div>
+            </div>
+            <div class="metrics">
+              <div class="metric"><span>Skyline Air в беде</span><b id="szV1">100%</b><div class="mbar"><i id="szB1" style="--w:100%"></i></div></div>
+              <div class="metric"><span>Ана потеряет работу</span><b id="szV2">30%</b><div class="mbar"><i id="szB2" style="--w:30%"></i></div></div>
+              <div class="metric"><span>Семья потеряет доход</span><b id="szV3">32,5%</b><div class="mbar"><i id="szB3" style="--w:32.5%"></i></div></div>
+            </div>
+          </div>
+          <p class="note" id="szNote" style="margin-top:16px;min-height:3em"></p>
+          <div class="row-end">
+            <div class="rec c-debt" id="szRec">Совет: <b>гасить кредитку</b></div>
+            <button type="button" class="btn" id="szPlay">▶ Пролистать все размеры</button>
+          </div>
+        </div>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Та же модель, больше данных, точнее картина</h3></div>
+        <div class="how-body">
+          <p>Модель здесь не меняется, меняются только данные. omniprob сам подтягивает всех коллег, которых знает граф, поэтому чем больше людей в приложении, тем точнее картина по каждой семье. При 500 семьях хватило двух увольнений в клинике Луиса, чтобы совет поменялся.</p>
+          <p>Для бизнеса это значит, что продукт умнеет по мере роста и никому не нужно переписывать правила.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 8. what-if -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">А что если…</div>
+          <h2>Одна плохая новость меняет совет. Хорошие нет</h2>
+          <p>Можно спросить систему «а что будет, если…», не трогая реальные данные. Нажимайте на сценарии.</p>
+          <p>Вывод для продукта: приложению надо следить за одним фактом, письмом Ане об увольнении. Если оно придёт, совет сразу меняется.</p>
+        </div>
+        <div class="panel stack">
+          <div class="seg-ctl" id="wiCtl" role="group" aria-label="Сценарий"></div>
+          <div class="dchart" id="wiChart"></div>
+          <div class="row-end" style="margin-top:4px">
+            <div class="rec c-debt" id="wiRec">Совет: <b>гасить кредитку</b></div>
+          </div>
+          <p class="note" id="wiNote" style="min-height:3em"></p>
+        </div>
+      </div>
+      <aside class="how" data-anim>
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>«Что если» по запросу, слежение в реальном времени в продукте</h3></div>
+        <div class="how-body">
+          <p>Сценарий «что если» добавляется к вопросу, а не в базу. omniprob пересчитывает цифры за миллисекунды, реальные данные остаются нетронутыми.</p>
+          <p>В рабочем продукте система следит за каждой семьёй. Когда приходят новые данные, она перепроверяет совет и шлёт уведомление, только если совет действительно изменился. Никакого спама о том, что ни на что не влияет.</p>
+        </div>
+        <div class="how-viz watch">
+          <div class="w-row"><span class="w-day">Пн</span><span class="w-ev">Счёт за электричество +3%</span><span class="w-res">совет тот же · без уведомления</span></div>
+          <div class="w-row"><span class="w-day">Ср</span><span class="w-ev">Уволили ещё одного коллегу из Skyline Air</span><span class="w-res">совет тот же · без уведомления</span></div>
+          <div class="w-row hit"><span class="w-day">Пт</span><span class="w-ev">Ане пришло письмо об увольнении</span><span class="w-res">совет меняется на «копить подушку» · уведомление отправлено</span></div>
+          <p class="note" style="margin-top:4px">Иллюстрация того, как работает слежение, а не запись реального прогона.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 9. many families -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Масштаб</div>
+          <h2>Одна модель, у каждой семьи свой совет</h2>
+          <ul class="bullets">
+            <li class="c-fund">У кого самый дорогой долг дешёвый (ипотека, автокредит), тому гасить его почти нечего. В рискованный год им советуют подушку.</li>
+            <li class="c-inv">В спокойной экономике одна семья из 30 получает совет инвестировать.</li>
+            <li class="c-loss">Пока рецессия вероятна, инвестировать новые деньги не советуют никому.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="eyebrow" style="margin-bottom:10px">Первые 30 семей приложения</div>
+          <div class="seg-ctl" id="fCtl" role="group" aria-label="Состояние экономики">
+            <button type="button" id="f-now" data-s="now" aria-pressed="true">Сейчас: рецессия вероятна</button>
+            <button type="button" id="f-calm" data-s="calm" aria-pressed="false">В экономике спокойно</button>
+          </div>
+          <div class="fam" id="famDots" aria-hidden="true"></div>
+          <div class="fam-counts">
+            <div class="fc"><b class="num t-fund" id="fcF">13</b><span>копить подушку</span></div>
+            <div class="fc"><b class="num t-debt" id="fcD">17</b><span>гасить кредитку</span></div>
+            <div class="fc"><b class="num t-inv" id="fcI">0</b><span>инвестировать</span></div>
+          </div>
+        </div>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Модель пишется один раз и проверяется до запуска</h3></div>
+        <div class="how-body">
+          <p>Модель пишется один раз для типов объектов (семья, человек, долг, счёт), а не для каждой семьи. Дальше та же модель даёт личный ответ любому числу семей.</p>
+          <p>Перед запуском omniprob сверяет модель со структурой данных. В черновике инвестиции были привязаны к экономике не той связью. omniprob отказался считать и указал точную строку, которую надо исправить. Так ошибка в модели не превратится тихо в плохой совет.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 10. speed -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Скорость</div>
+          <h2>Почему это считается за 2 секунды, а не за вечность</h2>
+        </div>
+        <div class="ch-text">
+          <p>Каждая семья связана с общими узлами: экономикой, категориями цен, работодателями. Обычный подход тащит в расчёт всех подряд: каждый чужой счёт, каждого коллегу. Чем больше приложение, тем медленнее, и на 2&nbsp;000 семей он просто не досчитывает.</p>
+          <p>omniprob даёт ровно тот же ответ, совпадающий до девятого знака после запятой, но в десятки раз быстрее.</p>
+        </div>
+      </div>
+      <div class="panel race done-old done-new" id="race">
+        <div class="race-head"><h3>Гонка: совет для семьи Гарсия при 2&nbsp;000 семей</h3><span class="timer" id="raceTimer">прошло 5:00</span></div>
+        <div class="lane old"><div class="lane-l">Обычный способ</div><div class="lane-t"><i id="laneOld" style="width:100%"></i></div><div class="lane-r" id="laneOldR">✗ не досчитал за 5 минут</div></div>
+        <div class="lane new"><div class="lane-l">omniprob</div><div class="lane-t"><i id="laneNew" style="width:0.67%"></i></div><div class="lane-r" id="laneNewR">✓ готово за 2 секунды</div></div>
+        <div class="ticks" aria-hidden="true"><span></span><div><span>0</span><span>1 мин</span><span>2 мин</span><span>3 мин</span><span>4 мин</span><span>5 мин</span></div></div>
+        <div class="row-end"><span class="note">В анимации время ускорено в 30 раз</span><button type="button" class="btn" id="raceBtn">Запустить ещё раз</button></div>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Семей в приложении</th><th>Обычный способ</th><th>omniprob</th><th>Быстрее в</th><th>Частей в расчёте</th></tr></thead>
+          <tbody>
+            <tr><td>40</td><td>0,11 с</td><td class="fast">0,03 с</td><td>4 раза</td><td>1&nbsp;556 → 41</td></tr>
+            <tr><td>200</td><td>2,4 с</td><td class="fast">0,13 с</td><td>18 раз</td><td>7&nbsp;241 → 41</td></tr>
+            <tr><td>500</td><td>22,5 с</td><td class="fast">0,38 с</td><td>59 раз</td><td>18&nbsp;170 → 52</td></tr>
+            <tr><td>2&nbsp;000</td><td class="fail">не досчитал за 5 мин</td><td class="fast">2,0 с</td><td>больше 150 раз</td><td>не построил → 112</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel sq-wrap">
+        <div class="sq-big" aria-hidden="true"><div class="sq-small"></div></div>
+        <div class="sq-txt">
+          <div><b class="num">119&nbsp;460</b><div class="muted">объектов во всём графе: люди, счета, кредиты, инвестиции, компании</div></div>
+          <div><b class="num t-debt">112</b><div class="muted">столько нужно, чтобы дать совет семье Гарсия. Это маленький жёлтый квадрат в большом, если не нашли</div></div>
+        </div>
+      </div>
+      <aside class="how">
+        <div class="how-head"><span class="how-tag">Как это делает omniprob</span><h3>Сводить, а не выбрасывать</h3></div>
+        <div class="how-body">
+          <p>Вместо того чтобы добавлять в расчёт каждый чужой счёт за коммуналку по одному, omniprob превращает все ~5&nbsp;800 таких счетов в одну пометку на узле «Коммуналка»: здесь цены растут. То же самое с коллегами и работодателями. Ничего не выбрасывается, всё просто сводится.</p>
+          <p>Из 2 секунд примерно 1 уходит на загрузку файла с данными и примерно 1 на подготовку расчёта. Сама математика занимает 6 миллисекунд. В рабочем сервисе данные загружаются один раз и остаются в памяти, так что каждый следующий совет ещё быстрее.</p>
+        </div>
+        <div class="how-viz fold">
+          <figure>
+            <svg viewBox="0 0 240 170" id="foldOld" aria-hidden="true"></svg>
+            <figcaption><b>Обычный способ</b><span class="muted">каждый счёт считается отдельной частью расчёта: ~5&nbsp;800 частей только по коммуналке</span></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 240 170" id="foldNew" aria-hidden="true"></svg>
+            <figcaption><b>omniprob</b><span class="muted">все эти счета складываются в одну сводку на узле: 1 часть</span></figcaption>
+          </figure>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 11. limits -->
+  <section class="ch">
+    <div class="wrap">
+      <div class="ch-grid">
+        <div class="ch-text">
+          <div class="eyebrow">Что важно знать</div>
+          <h2>Честные ограничения примера</h2>
+        </div>
+        <div class="ch-text"><p>Чтобы никто не пообещал клиенту лишнего.</p></div>
+      </div>
+      <div class="limits">
+        <div class="limit"><h3>Данные и цифры учебные</h3><p>2&nbsp;000 семей сгенерированы, вероятности в модели расставлены экспертно. Перед реальными советами модель обучают на истории приложения и проверяют на прошлом: что бы мы посоветовали год назад и что случилось на самом деле.</p></div>
+        <div class="limit"><h3>Средние точные, худшие случаи пока нет</h3><p>Средний итог считается точно. Оценки «насколько всё может быть плохо в худшем случае» на таком объёме данных пока ненадёжны, их доработка в планах.</p></div>
+        <div class="limit"><h3>Пакетного режима пока нет</h3><p>Сейчас каждую семью считают по отдельности. Режим «посчитать всем сразу», где общие узлы считаются один раз, в планах.</p></div>
+        <div class="limit"><h3>Слежение в реальном времени</h3><p>В рабочей версии граф живёт в базе Omnigraph, и система следит за каждой семьёй, присылая уведомление, только когда совет меняется. На живом стенде Omnigraph этот пример ещё не прогоняли.</p></div>
+      </div>
+      <div class="final">
+        <div class="eyebrow">Одной фразой</div>
+        <p>omniprob даёт каждому клиенту <span class="hl">личный финансовый совет</span>, учитывая не только его данные, но и сигналы от тысяч других людей и всей экономики, и пересчитывает совет, как только меняется что-то важное. 2&nbsp;000 семей, 119&nbsp;тысяч объектов, 2&nbsp;секунды на ответ.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Источник: <a href="https://github.com/plavno-plavno/omniprob/blob/main/docs/finance-example.md" target="_blank" rel="noopener">omniprob/docs/finance-example.md</a>. Все цифры взяты из расчётов в этом документе; график кассового разрыва и пример слежения нарисованы как иллюстрации.
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nf = new Intl.NumberFormat('ru-RU');
+  const money = (n, plus = true) => (n < 0 ? '−' : (plus && n > 0 ? '+' : '')) + '$' + nf.format(Math.abs(Math.round(n)));
+  const pct = (p, d = 1) => nf.format(+(p * 100).toFixed(d)) + '%';
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function pick(n, k, seed){const r=rng(seed);const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return new Set(a.slice(0,k))}
+  function countTo(el, to, fmtFn, dur = 650){
+    const from = parseFloat(el.dataset.v || '0');
+    el.dataset.v = to;
+    if (reduce) { el.textContent = fmtFn(to); return; }
+    const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmtFn(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  /* scroll-in replay */
+  const onPlay = new Map();
+  const io = (!reduce && 'IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('play');
+    const f = onPlay.get(e.target); if (f) f();
+    io.unobserve(e.target);
+  }), { rootMargin: '0px 0px 8% 0px' }) : null;
+  document.querySelectorAll('[data-anim]').forEach(el => io && io.observe(el));
+
+  /* diverging chart */
+  function place(el, v, acc, span, z){
+    const start = v >= 0 ? acc : acc + v;
+    el.style.left = (z + start / span * 100) + '%';
+    el.style.width = (Math.abs(v) / span * 100) + '%';
+    el.classList.toggle('neg', v < 0);
+    el.classList.toggle('pos', v >= 0);
+  }
+  function dchart(host, rows, min, max){
+    const span = max - min, z = -min / span * 100;
+    host.style.setProperty('--z', z + '%');
+    return rows.map(r => {
+      const row = document.createElement('div');
+      row.className = 'drow' + (r.win ? ' win' : '');
+      row.innerHTML = '<div class="lab">' + r.label + (r.sub ? '<small>' + r.sub + '</small>' : '') + '</div><div class="track"></div><div class="val"></div>';
+      const tr = row.querySelector('.track');
+      let pos = 0, neg = 0;
+      r.segs.forEach(s => {
+        const el = document.createElement('i');
+        el.className = 'seg c-' + s.c;
+        place(el, s.v, s.v >= 0 ? pos : neg, span, z);
+        if (s.v >= 0) pos += s.v; else neg += s.v;
+        tr.appendChild(el);
+      });
+      if (r.net !== undefined) {
+        const n = document.createElement('i'); n.className = 'net';
+        n.style.left = (z + r.net / span * 100) + '%';
+        tr.appendChild(n);
+      }
+      const val = row.querySelector('.val');
+      val.textContent = money(r.total); val.dataset.v = r.total;
+      if (r.total < 0) val.classList.add('t-loss');
+      host.appendChild(row);
+      return row;
+    });
+  }
+
+  dchart($('#riskChart'), [
+    { label: 'Копить подушку', sub: 'проценты по счёту', segs: [{ v: 405, c: 'fund' }], total: 405 },
+    { label: 'Гасить кредитку', sub: 'проценты, которые не заплатим', segs: [{ v: 1980, c: 'debt' }], total: 1980 },
+    { label: 'Инвестировать', sub: 'рост рынка 8% в год', segs: [{ v: 720, c: 'inv' }], total: 720 },
+    { label: 'Обвал рынка', sub: 'если вложились в акции: минус 30% вложенного', segs: [{ v: -5400, c: 'crash' }], total: -5400 },
+    { label: 'Кассовый разрыв', sub: 'долг под 22%, штрафы, продажа акций в минус', segs: [{ v: -10300, c: 'loss' }], total: -10300 }
+  ], -10300, 1980);
+
+  dchart($('#verdictChart'), [
+    { label: 'Копить подушку', segs: [{ v: 405, c: 'fund' }, { v: -1401, c: 'loss' }], total: -996, net: -996 },
+    { label: 'Гасить кредитку', segs: [{ v: 1980, c: 'debt' }, { v: -2773, c: 'loss' }], total: -793, net: -793, win: true },
+    { label: 'Инвестировать', segs: [{ v: 720, c: 'inv' }, { v: -3217, c: 'loss' }, { v: -2246, c: 'crash' }], total: -4743, net: -4743 }
+  ], -5463, 1980);
+
+  /* dots */
+  function fillDots(host, n, red, seed, fresh){
+    const set = pick(n, red, seed);
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('i');
+      if (set.has(i)) { d.className = 'r'; if (!fresh) d.style.animationDelay = (rng(seed + i)() * 1.8).toFixed(2) + 's'; }
+      if (fresh) d.style.setProperty('--d', Math.min(i * 1.4, 600) + 'ms');
+      frag.appendChild(d);
+    }
+    host.innerHTML = '';
+    host.classList.toggle('fresh', !!fresh && !reduce);
+    host.appendChild(frag);
+  }
+  fillDots($('#anaDots'), 421, 32, 7);
+  fillDots($('#luisDots'), 23, 0, 11);
+
+  /* 30 bills of the Garcias */
+  (() => {
+    const host = document.querySelector('.bills');
+    const up = pick(26, 5, 5);
+    for (let i = 0; i < 30; i++) { const b = document.createElement('i'); if (i >= 26) b.className = 'new'; else if (up.has(i)) b.className = 'up'; host.appendChild(b); }
+  })();
+
+  /* 100 universes */
+  const OPT = {
+    fund: { lines: [
+      ['В спокойный год семья получит', '', 405, 'fund'],
+      ['≈14 из 100 остались без денег', '13,6% × $10 300', -1401, 'loss']], total: -996, sf: 14, cr: 0 },
+    debt: { lines: [
+      ['В спокойный год семья сэкономит', '', 1980, 'debt'],
+      ['≈27 из 100 остались без денег', '26,9% × $10 300', -2773, 'loss']], total: -793, sf: 27, cr: 0 },
+    inv: { lines: [
+      ['В спокойный год семья получит', '', 720, 'inv'],
+      ['≈42 из 100 поймали обвал рынка', '41,6% × $5 400', -2246, 'crash'],
+      ['≈31 из 100 остались без денег', '31,2% × $10 300', -3217, 'loss']], total: -4743, sf: 31, cr: 42 }
+  };
+  const uGrid = $('#uGrid'), uSum = $('#uSum');
+  const uCells = Array.from({ length: 100 }, () => { const c = document.createElement('div'); c.className = 'u'; uGrid.appendChild(c); return c; });
+  const seeds = { fund: 101, debt: 202, inv: 303 };
+  function setU(k){
+    const o = OPT[k], sf = pick(100, o.sf, seeds[k]), cr = pick(100, o.cr, 404);
+    uCells.forEach((c, i) => {
+      c.style.transitionDelay = reduce ? '0ms' : (i * 6) + 'ms';
+      c.classList.toggle('sf', sf.has(i));
+      c.classList.toggle('cr', cr.has(i));
+    });
+    uSum.innerHTML = o.lines.map(l => '<div class="sl"><span>' + l[0] + '</span><b class="t-' + l[3] + '">' + money(l[2]) + '</b>' + (l[1] ? '<small>' + l[1] + '</small>' : '') + '</div>').join('') +
+      '<div class="sl tot"><span>Средний итог года на семью</span><b class="t-loss">' + money(o.total) + '</b></div>';
+    document.querySelectorAll('#uCtl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'));
+  }
+  $('#uCtl').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setU(b.dataset.k); });
+  setU('debt');
+
+  /* recommendation badge */
+  const REC = { fund: 'копить подушку', debt: 'гасить кредитку', inv: 'инвестировать' };
+  function setRec(el, k){ el.className = 'rec c-' + k; el.innerHTML = 'Совет: <b>' + REC[k] + '</b>'; }
+
+  /* app size */
+  const SIZES = [
+    { users: 14, laid: 0, pd: .122, pa: .063, pi: .128, rec: 'debt', note: 'Коллег Аны в приложении всего 14, никого не уволили. Поводов для тревоги нет.' },
+    { users: 44, laid: 2, pd: .494, pa: .163, pi: .197, rec: 'debt', note: 'Уже 2 увольнения из 44. Тревога растёт, но совет пока прежний.' },
+    { users: 105, laid: 10, pd: 1, pa: .300, pi: .434, rec: 'fund', note: 'Плюс у Луиса в клинике уволили 2 из 32 коллег, и клиника тоже под угрозой (59,5%). Риск потерять доход 43%, совет меняется на подушку.' },
+    { users: 421, laid: 32, pd: 1, pa: .300, pi: .325, rec: 'debt', note: '32 увольнения из 421: Skyline Air точно в беде. Но у Луиса в клинике спокойно, поэтому общий риск ниже, чем при 500 семьях.' }
+  ];
+  function setSize(i, animate){
+    const d = SIZES[i];
+    document.querySelectorAll('#szCtl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i ? 'true' : 'false'));
+    $('#szUsers').textContent = d.users;
+    $('#szLaid').textContent = d.laid;
+    fillDots($('#szDots'), d.users, d.laid, i === 3 ? 7 : 20 + i, animate);
+    [[d.pd, 1], [d.pa, 2], [d.pi, 3]].forEach(([p, k]) => {
+      $('#szB' + k).style.setProperty('--w', (p * 100) + '%');
+      if (animate) countTo($('#szV' + k), p, v => pct(v)); else { $('#szV' + k).textContent = pct(p); $('#szV' + k).dataset.v = p; }
+    });
+    $('#szNote').textContent = d.note;
+    setRec($('#szRec'), d.rec);
+  }
+  setSize(3, false);
+  let szTimer = null;
+  function stopTour(){ clearInterval(szTimer); szTimer = null; $('#szPlay').textContent = '▶ Пролистать все размеры'; }
+  $('#szCtl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stopTour(); setSize(+b.dataset.i, true); });
+  $('#szPlay').addEventListener('click', () => {
+    if (szTimer) { stopTour(); return; }
+    let i = 0; setSize(0, true);
+    $('#szPlay').textContent = '■ Остановить';
+    szTimer = setInterval(() => { i++; if (i > 3) { stopTour(); return; } setSize(i, true); }, 2600);
+  });
+
+  /* what-if */
+  const WI = [
+    { label: 'Всё как есть', v: [-996, -793, -4743], rec: 'debt', note: 'Базовый расчёт: кредитка выигрывает у подушки на $203.' },
+    { label: 'Ане пришло письмо об увольнении', v: [-3024, -5054, -9567], rec: 'fund', note: 'Один плохой факт про одного человека, и совет разворачивается: срочно копить подушку. Кредитка теперь проигрывает ей больше $2 000.' },
+    { label: 'Skyline Air в порядке', v: [-214, 850, -2882], rec: 'debt', note: 'Хорошая новость: кредитка выходит в плюс. Совет тот же.' },
+    { label: 'Ставки пошли вниз', v: [-557, -218, -3971], rec: 'debt', note: 'Платежи по плавающим кредитам не подскочат. Всем стало лучше, совет тот же.' },
+    { label: 'Доход семьи точно в безопасности', v: [-22, 1254, -2425], rec: 'debt', note: 'Без риска потерять доход гасить кредитку выгоднее всего: +$1 254 за год.' }
+  ];
+  const wiKeys = ['fund', 'debt', 'inv'], wiNames = ['Копить подушку', 'Гасить кредитку', 'Инвестировать'];
+  const WMIN = -10000, WMAX = 1500, WSPAN = WMAX - WMIN, WZ = -WMIN / WSPAN * 100;
+  const wiRows = dchart($('#wiChart'), wiKeys.map((k, i) => ({ label: wiNames[i], segs: [{ v: WI[0].v[i], c: k }], total: WI[0].v[i], win: k === WI[0].rec })), WMIN, WMAX);
+  const wiCtl = $('#wiCtl');
+  WI.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.id = 'wi-' + i; b.dataset.i = i; b.textContent = w.label; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); wiCtl.appendChild(b); });
+  function setWI(i){
+    const w = WI[i];
+    wiCtl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i ? 'true' : 'false'));
+    wiRows.forEach((row, j) => {
+      place(row.querySelector('.seg'), w.v[j], 0, WSPAN, WZ);
+      row.classList.toggle('win', wiKeys[j] === w.rec);
+      const val = row.querySelector('.val');
+      val.classList.toggle('t-loss', w.v[j] < 0);
+      countTo(val, w.v[j], v => money(v));
+    });
+    setRec($('#wiRec'), w.rec);
+    $('#wiNote').textContent = w.note;
+  }
+  wiCtl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setWI(+b.dataset.i); });
+  $('#wiNote').textContent = WI[0].note;
+
+  /* 30 families */
+  const FAM = { now: [13, 17, 0], calm: [11, 18, 1] };
+  const famHost = $('#famDots');
+  const fam = Array.from({ length: 30 }, () => { const c = document.createElement('div'); c.className = 'fh'; famHost.appendChild(c); return c; });
+  function setFam(s){
+    const [f, d] = FAM[s];
+    fam.forEach((c, i) => {
+      c.style.transitionDelay = reduce ? '0ms' : (i * 25) + 'ms';
+      c.style.setProperty('--c', i < f ? 'var(--fund)' : i < f + d ? 'var(--debt)' : 'var(--inv)');
+    });
+    countTo($('#fcF'), FAM[s][0], v => Math.round(v));
+    countTo($('#fcD'), FAM[s][1], v => Math.round(v));
+    countTo($('#fcI'), FAM[s][2], v => Math.round(v));
+    document.querySelectorAll('#fCtl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s ? 'true' : 'false'));
+  }
+  $('#fcF').dataset.v = 13; $('#fcD').dataset.v = 17; $('#fcI').dataset.v = 0;
+  setFam('now');
+  $('#fCtl').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFam(b.dataset.s); });
+
+  /* fold visual */
+  (() => {
+    const NS = 'http://www.w3.org/2000/svg', cx = 120, cy = 85, r = rng(99);
+    const pts = Array.from({ length: 64 }, () => { const a = r() * Math.PI * 2, d = 38 + r() * 42; return [Math.cos(a) * d * 1.35, Math.sin(a) * d * .95]; });
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+    const hub = (svg, moving) => {
+      const g = mk('g', { class: 'hubg' + (moving ? ' m' : '') });
+      g.appendChild(mk('circle', { class: 'hub', cx, cy, r: 20 }));
+      const t = mk('text', { class: 'hub-t', x: cx, y: cy + 5 }); t.textContent = moving ? '1' : '↑'; g.appendChild(t);
+      svg.appendChild(g);
+    };
+    const old = $('#foldOld'), neu = $('#foldNew');
+    pts.forEach(([x, y]) => old.appendChild(mk('line', { class: 'fl', x1: cx + x, y1: cy + y, x2: cx, y2: cy })));
+    pts.forEach(([x, y]) => old.appendChild(mk('circle', { class: 'fd', cx: cx + x, cy: cy + y, r: 3 })));
+    hub(old, false);
+    pts.forEach(([x, y]) => { const c = mk('circle', { class: 'fd m', cx, cy, r: 3 }); c.style.setProperty('--x', x.toFixed(1) + 'px'); c.style.setProperty('--y', y.toFixed(1) + 'px'); if (reduce) c.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); neu.appendChild(c); });
+    hub(neu, true);
+  })();
+
+  /* race */
+  const race = $('#race'), SPEED = 30; let raf = 0;
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  function runRace(){
+    if (reduce) return;
+    cancelAnimationFrame(raf);
+    const oldBar = $('#laneOld'), newBar = $('#laneNew'), oldR = $('#laneOldR'), newR = $('#laneNewR'), timer = $('#raceTimer');
+    race.classList.remove('done-old', 'done-new');
+    oldR.textContent = 'считает…'; newR.textContent = 'считает…';
+    oldBar.style.width = '0%'; newBar.style.width = '0%';
+    const t0 = performance.now();
+    const f = now => {
+      const sim = (now - t0) / 1000 * SPEED;
+      newBar.style.width = (Math.min(sim, 2) / 300 * 100) + '%';
+      if (sim >= 2 && !race.classList.contains('done-new')) { race.classList.add('done-new'); newR.textContent = '✓ готово за 2 секунды'; }
+      const os = Math.min(sim, 300);
+      oldBar.style.width = (os / 300 * 100) + '%';
+      timer.textContent = 'прошло ' + mmss(os);
+      if (sim < 300) raf = requestAnimationFrame(f);
+      else { race.classList.add('done-old'); oldR.textContent = '✗ не досчитал за 5 минут'; }
+    };
+    raf = requestAnimationFrame(f);
+  }
+  $('#raceBtn').addEventListener('click', runRace);
+  if (io) { onPlay.set(race, runRace); io.observe(race); }
+})();
+</script>
+
+</body></html>
