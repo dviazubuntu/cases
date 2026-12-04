@@ -1,0 +1,1102 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ontoprob изнутри</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500;600&display=swap">
+<style>
+/* Layout: штурманский планшет — слева оглавление по актам, справа сцена на «миллиметровке», под ней подпись-рассказ и смысл для бизнеса.
+   Цвет несёт смысл: зелёный — факт, синий — вероятность, оранжевый — решение, красный — риск. */
+:root{
+  --paper:#E8EDF0; --panel:#F6F8F9; --raised:#FFFFFF;
+  --ink:#10202E; --ink2:#475665; --ink3:#7B8794; --rule:#C7D1D8; --grid:#D8DFE4; --dot:#C2CCD3;
+  --fact:#11845A; --fact-bg:#DAEEE4;
+  --prob:#2360C2; --prob-bg:#DDE6F6;
+  --act:#CC5C19; --act-bg:#F8E3D4;
+  --risk:#BA3127; --risk-bg:#F5DAD6;
+  --f-disp:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0B141C; --panel:#101B25; --raised:#162432;
+    --ink:#E2EAF0; --ink2:#A1B0BE; --ink3:#6D7E8E; --rule:#283849; --grid:#1C2A38; --dot:#25374A;
+    --fact:#3CC18C; --fact-bg:#12322A; --prob:#6E9EF2; --prob-bg:#172A4A;
+    --act:#EF8A46; --act-bg:#3A2415; --risk:#EC6B5E; --risk-bg:#3E1D1A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0B141C; --panel:#101B25; --raised:#162432;
+  --ink:#E2EAF0; --ink2:#A1B0BE; --ink3:#6D7E8E; --rule:#283849; --grid:#1C2A38; --dot:#25374A;
+  --fact:#3CC18C; --fact-bg:#12322A; --prob:#6E9EF2; --prob-bg:#172A4A;
+  --act:#EF8A46; --act-bg:#3A2415; --risk:#EC6B5E; --risk-bg:#3E1D1A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.app{max-width:1440px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 48px;background:var(--paper)}
+.app:fullscreen{overflow:auto;max-width:none}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding-block:6px 14px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.brand b{font-family:var(--f-disp);font-weight:600;font-size:22px;letter-spacing:-.01em}
+.brand span{color:var(--ink2);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:500 14px/1 var(--f-body);color:var(--ink);background:var(--raised);border:1px solid var(--rule);border-radius:8px;padding:9px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ink3)}
+.btn:focus-visible,.toc button:focus-visible,.dot:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+.present .layout{grid-template-columns:minmax(0,1fr)}
+.present .toc{display:none}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 40px);overflow:auto;padding-bottom:12px}
+.toc h4{margin:14px 0 4px;font:500 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.toc h4:first-child{margin-top:0}
+.toc button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:6px;padding:6px 8px;border-radius:8px;color:var(--ink2);font-size:14px;line-height:1.3}
+.toc button em{font:400 12px/1.5 var(--f-mono);font-style:normal;color:var(--ink3)}
+.toc button:hover{background:var(--panel);color:var(--ink)}
+.toc button.on{background:var(--raised);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--rule)}
+.toc button.on em{color:var(--act)}
+.main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font:500 12px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+h1{font-family:var(--f-disp);font-weight:600;font-size:clamp(22px,2.6vw,32px);line-height:1.15;letter-spacing:-.015em;margin:4px 0 6px;text-wrap:balance}
+.lead{margin:0;color:var(--ink2);font-size:17px;max-width:70ch}
+.stage-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:14px;background-color:var(--panel);background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:20px 20px}
+.stage{position:relative;min-width:660px;aspect-ratio:1000/560;max-width:100%}
+.stage svg{display:block;width:100%;height:100%}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.player{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.ctl{display:flex;gap:6px}
+.ctl .btn{padding:9px 11px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{all:unset;cursor:pointer;width:28px;height:8px;border-radius:4px;background:var(--grid)}
+.dot.done{background:var(--ink3)}
+.dot.on{background:var(--act)}
+.stepno{font:400 13px var(--f-mono);color:var(--ink3);margin-left:auto}
+.caption{font-size:clamp(17px,1.5vw,20px);line-height:1.45;max-width:78ch;min-height:4.4em;margin:0;text-wrap:pretty}
+.aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.aside section{min-width:0;padding:14px 16px;border-radius:12px;border:1px solid var(--rule)}
+.aside h3{margin:0 0 8px;font:500 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.aside p{margin:0}
+.aside .biz{background:var(--raised);border-color:var(--raised);box-shadow:0 1px 0 var(--rule)}
+.aside .biz p{font-size:16px}
+.aside .eng p{color:var(--ink2);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--rule);color:var(--ink2)}
+button.chip{cursor:pointer;font-family:var(--f-body)}
+button.chip:hover{color:var(--ink);border-color:var(--ink3)}
+.try{background:var(--act-bg);border-color:transparent!important}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:8px}
+.slider label{font-size:14px}
+.slider output{font:500 14px var(--f-mono);color:var(--act)}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--act)}
+.chapnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+.chapnav .btn{max-width:100%}
+.chapnav .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* HTML-главы */
+.hstage{display:flex;flex-direction:column;gap:22px}
+.hstage h2{font-family:var(--f-disp);font-weight:500;font-size:19px;margin:0 0 10px;letter-spacing:-.01em}
+.pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pitch blockquote{margin:0;padding:16px 18px;background:var(--raised);border-radius:12px;font-size:17px;line-height:1.4;box-shadow:0 1px 0 var(--rule)}
+.pitch blockquote small{display:block;margin-top:8px;color:var(--ink3);font-size:13px}
+.check{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px}
+.check li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px}
+.check li::before{content:"";width:12px;height:12px;margin-top:5px;border-radius:3px;border:2px solid var(--fact)}
+.inds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.ind{min-width:0;background:var(--raised);border:1px solid var(--rule);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.ind h3{margin:0;font-size:17px}
+.ind .q{margin:0;font-size:15px}
+.ind .g{margin:0;font-size:13.5px;color:var(--ink2)}
+.ind .g b{color:var(--ink);font-weight:500}
+.ind .chips{margin-top:auto;padding-top:6px}
+.nots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.nots div{padding:14px 16px;border-radius:12px;border:1px dashed var(--rule)}
+.nots b{display:block;margin-bottom:4px}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--raised)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--grid)}
+th{font:500 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);background:var(--panel)}
+td:first-child{font-family:var(--f-mono);font-size:13px;color:var(--ink2);white-space:nowrap}
+td:last-child{color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  .toc{position:static;flex-direction:row;overflow-x:auto;max-height:none;gap:6px;padding-bottom:4px}
+  .toc h4{display:none}
+  .toc button{white-space:nowrap;border:1px solid var(--rule);grid-template-columns:auto auto}
+  .btns{margin-left:0}
+}
+
+/* ---------- SVG ---------- */
+#svg text{fill:var(--ink);font-family:var(--f-body)}
+#svg .ttl{font-size:19px;font-weight:600}
+#svg .hd{font-size:15px;font-weight:600}
+#svg .sub{font-size:14.5px;fill:var(--ink2)}
+#svg .lbl{font-size:16px}
+#svg .lbl2{font-size:14px;fill:var(--ink2)}
+#svg .eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;fill:var(--ink3)}
+#svg .num{font-family:var(--f-mono);font-size:17px;font-weight:500}
+#svg .mono{font-family:var(--f-mono)}
+#svg .big{font-family:var(--f-disp);font-weight:600}
+#svg .c-fact{fill:var(--fact)} #svg .c-prob{fill:var(--prob)} #svg .c-act{fill:var(--act)} #svg .c-risk{fill:var(--risk)} #svg .c-ink2{fill:var(--ink2)}
+#svg .halo{paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round}
+.card{fill:var(--raised);stroke:var(--rule);stroke-width:1.5}
+.card.k-fact{fill:var(--fact-bg);stroke:var(--fact)}
+.card.k-prob{fill:var(--prob-bg);stroke:var(--prob)}
+.card.k-act{fill:var(--act-bg);stroke:var(--act)}
+.card.k-risk{fill:var(--risk-bg);stroke:var(--risk)}
+.card.read{fill:var(--prob-bg);stroke:var(--prob);stroke-width:2.5}
+.card.dash{stroke-dasharray:6 5}
+.card.ghost{opacity:.55}
+.engine{fill:var(--prob-bg);stroke:var(--prob);stroke-width:2.5}
+.track{fill:var(--grid)}
+.f-prob{fill:var(--prob)} .f-fact{fill:var(--fact)} .f-act{fill:var(--act)} .f-risk{fill:var(--risk)} .f-ink{fill:var(--ink3)} .f-grid{fill:var(--grid)}
+.arr{fill:none;stroke-width:2.2;stroke-linecap:round}
+.a-ink{stroke:var(--ink3)} .a-prob{stroke:var(--prob)} .a-fact{stroke:var(--fact)} .a-act{stroke:var(--act)} .a-risk{stroke:var(--risk)}
+.arr.dash{stroke-dasharray:6 6}
+.ring{fill:none;stroke:var(--prob);stroke-width:2;stroke-dasharray:3 9;transform-box:fill-box;transform-origin:50% 50%;transition:transform 1.5s cubic-bezier(.2,.6,.2,1),opacity .6s}
+.pulse.p-prob{fill:var(--prob)} .pulse.p-fact{fill:var(--fact)} .pulse.p-act{fill:var(--act)} .pulse.p-ink{fill:var(--ink2)} .pulse.p-risk{fill:var(--risk)}
+.win{fill:var(--act-bg);stroke:var(--act);stroke-width:2.5}
+.besthl{fill:none;stroke:var(--act);stroke-width:2.5;transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .5s}
+.brk{fill:none;stroke:var(--risk);stroke-width:2;stroke-dasharray:5 4}
+.beam{stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.string{stroke:var(--ink3);stroke-width:1.5}
+.pan{fill:var(--grid);stroke:var(--ink3);stroke-width:1.5}
+.dens{fill:var(--prob-bg);stroke:var(--prob);stroke-width:1.8}
+.tail{fill:var(--risk);opacity:.45}
+.axis{stroke:var(--ink3);stroke-width:1}
+.divider{stroke:var(--rule);stroke-width:1.5;stroke-dasharray:4 5}
+.cell{transition:transform 1s cubic-bezier(.3,.7,.2,1),opacity .5s}
+.fx{transition:opacity .55s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.off{opacity:0!important;pointer-events:none}
+.dim{opacity:.18}
+.hb{transform-box:fill-box;transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.vb{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion: reduce){
+  .fx,.hb,.vb,.cell,.ring,.besthl{transition:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><b>ontoprob</b><span>как устроен движок решений — версия для неэкспертов</span></div>
+    <div class="legend" aria-label="Цветовой код">
+      <span><i style="background:var(--fact)"></i>факт</span>
+      <span><i style="background:var(--prob)"></i>вероятность</span>
+      <span><i style="background:var(--act)"></i>решение</span>
+      <span><i style="background:var(--risk)"></i>риск, убыток</span>
+    </div>
+    <div class="btns">
+      <button class="btn primary" id="presentBtn" type="button"><svg viewBox="0 0 16 16"><path d="M3 2l11 6-11 6z"/></svg><span>Показ</span></button>
+      <button class="btn" id="fsBtn" type="button">Полный экран</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Главы"></nav>
+
+    <main class="main">
+      <div>
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="title"></h1>
+        <p class="lead" id="lead"></p>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <svg id="svg" viewBox="0 0 1000 560" role="img" aria-labelledby="cap"></svg>
+          <canvas id="cv" hidden></canvas>
+        </div>
+      </div>
+      <div class="hstage" id="hstage" hidden></div>
+
+      <div class="player" id="player">
+        <div class="ctl">
+          <button class="btn" id="prevBtn" type="button" aria-label="Предыдущий шаг"><svg viewBox="0 0 16 16"><path d="M11 2L4 8l7 6z"/></svg></button>
+          <button class="btn" id="playBtn" type="button" aria-label="Воспроизвести"><svg viewBox="0 0 16 16" id="playIco"><path d="M4 2l10 6-10 6z"/></svg></button>
+          <button class="btn" id="nextBtn" type="button" aria-label="Следующий шаг"><svg viewBox="0 0 16 16"><path d="M5 2l7 6-7 6z"/></svg></button>
+        </div>
+        <div class="dots" id="dots"></div>
+        <div class="stepno" id="stepno"></div>
+      </div>
+      <p class="caption" id="cap" aria-live="polite"></p>
+
+      <div class="aside" id="aside">
+        <section class="biz"><h3>Что это значит для бизнеса</h3><p id="biz"></p></section>
+        <section class="try" id="try" hidden><h3>Попробуйте сами</h3><div id="ctrls"></div></section>
+        <section class="use"><h3>Где пригодится</h3><div class="chips" id="use"></div></section>
+        <section class="eng"><h3>Как это называют инженеры</h3><p id="eng"></p></section>
+      </div>
+
+      <div class="chapnav">
+        <button class="btn" id="chPrev" type="button"></button>
+        <button class="btn" id="chNext" type="button"></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(()=>{
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+const svg=$('#svg'), cv=$('#cv'), stage=$('#stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- helpers ---------- */
+function E(tag,a,p,t){const e=document.createElementNS(NS,tag);if(a)for(const k in a){const v=a[k];if(v==null)continue;e.setAttribute(k==='cls'?'class':k,v);}if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
+function G(p,cls){return E('g',{cls:cls||null},p);}
+function T(p,x,y,s,cls,anchor,size){const t=E('text',{x,y,cls:cls||null,'text-anchor':anchor||null,'font-size':size||null},p);if(Array.isArray(s)){s.forEach((l,i)=>E('tspan',{x,dy:i?'1.3em':null},t,l));}else t.textContent=s;return t;}
+const vis=(el,on)=>{(Array.isArray(el)?el:[el]).forEach(e=>e&&e.classList.toggle('off',!on));};
+const dimm=(el,on)=>{(Array.isArray(el)?el:[el]).forEach(e=>e&&e.classList.toggle('dim',!!on));};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function setKind(g,kind,extra){g.rect.setAttribute('class','card'+(kind?' k-'+kind:'')+(extra?' '+extra:''));}
+function card(p,x,y,w,h,o={}){
+  const g=G(p,'fx off'+(o.cls?' '+o.cls:''));
+  g.rect=E('rect',{x,y,width:w,height:h,rx:o.rx??12,cls:'card'+(o.kind?' k-'+o.kind:'')+(o.dash?' dash':'')},g);
+  let ty=y+32;
+  if(o.eyebrow){T(g,x+16,y+24,o.eyebrow,'eyebrow'+(o.kind?' c-'+o.kind:''));ty=y+50;}
+  if(o.title)g.t=T(g,x+16,ty,o.title,o.tcls||'ttl');
+  if(o.sub)g.s=T(g,x+16,ty+22,o.sub,'sub');
+  return g;
+}
+function onode(p,cx,cy,w,h,title,sub,o={}){
+  const g=G(p,'fx off'+(o.cls?' '+o.cls:''));
+  g.rect=E('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:o.rx??12,cls:'card'+(o.kind?' k-'+o.kind:'')+(o.dash?' dash':'')},g);
+  if(sub){g.t=T(g,cx,cy-3,title,o.tcls||'ttl','middle');g.s=T(g,cx,cy+19,sub,'sub','middle');}
+  else g.t=T(g,cx,cy+6,title,o.tcls||'ttl','middle');
+  return g;
+}
+function pill(p,x,y,w,h,text,kind,tcls){
+  const g=G(p,'fx off');
+  g.rect=E('rect',{x,y,width:w,height:h,rx:h/2,cls:'card'+(kind?' k-'+kind:'')},g);
+  g.t=T(g,x+w/2,y+h/2+5,text,tcls||'lbl','middle');
+  return g;
+}
+function ar(p,d,kind='ink',extra=''){return E('path',{d,cls:'arr a-'+kind+' fx off'+(extra?' '+extra:''),'marker-end':`url(#ah-${kind})`},p);}
+function hbar(p,x,y,w,h,kind,track=true){
+  const g=G(p,'fx off');const rx=Math.min(h/2,4);
+  if(track)E('rect',{x,y,width:w,height:h,rx,cls:'track'},g);
+  const f=E('rect',{x,y,width:w,height:h,rx,cls:'f-'+kind+' hb'},g);f.style.transform='scaleX(0.0001)';
+  g.set=v=>{f.style.transform=`scaleX(${clamp(v,0.0001,1)})`;};return g;
+}
+function vbar(p,x,base,w,hMax,kind){
+  const g=G(p,'fx off');
+  const f=E('rect',{x,y:base-hMax,width:w,height:hMax,rx:3,cls:'f-'+kind+' vb'},g);f.style.transform='scaleY(0.0001)';
+  g.set=v=>{f.style.transform=`scaleY(${clamp(v,0.0001,1)})`;};g.f=f;return g;
+}
+function tw(el,fmt){let cur=null,raf=0;return{set(v,inst){cancelAnimationFrame(raf);if(cur===null||inst||reduce){cur=v;el.textContent=fmt(v);return;}const a=cur,t0=performance.now(),d=750;const st=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);cur=a+(v-a)*e;el.textContent=fmt(cur);if(k<1)raf=requestAnimationFrame(st);};raf=requestAnimationFrame(st);}};}
+function pulse(path,kind,dur=1100,rev=false,delay=0){
+  if(reduce)return;
+  setTimeout(()=>{if(!path.isConnected)return;const c=E('circle',{r:6,cls:'pulse p-'+kind},path.parentNode);const L=path.getTotalLength(),t0=performance.now();
+    const f=t=>{const k=Math.min(1,(t-t0)/dur);const pt=path.getPointAtLength((rev?1-k:k)*L);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.style.opacity=k<.8?1:(1-k)/.2;if(k<1&&c.isConnected)requestAnimationFrame(f);else c.remove();};
+    requestAnimationFrame(f);},delay);
+}
+function defs(r){const d=E('defs',{},r);['ink','prob','fact','act','risk'].forEach(k=>{const m=E('marker',{id:'ah-'+k,viewBox:'0 0 10 10',refX:8.5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},d);E('path',{d:'M0,0 L10,5 L0,10 z',style:`fill:var(--${k==='ink'?'ink3':k})`},m);});}
+const pct=v=>Math.round(v*100)+'%';
+const usd=v=>'$'+Math.round(v);
+const dec=(v,n=1)=>v.toFixed(n).replace('.',',');
+const pl=(n,a,b,c)=>{const x=Math.abs(n)%100,m=x%10;if(x>10&&x<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c;};
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- модели примеров (формулы из документа) ---------- */
+const portP=(q,age)=>{const w=0.9*Math.pow(2,-age/6);const l=[(1-w)/2,(1-w)/2];l[q>=10?1:0]+=w;return 0.715*l[1]/(0.715*l[1]+0.285*l[0]);};
+const COST={sea:[100,300,900],rail:[200,250,400],hold:[350,350,350]};
+const evc=v=>{const c=2*(1-v)/3,s=(1-v)/3;return['sea','rail','hold'].map(o=>c*COST[o][0]+s*COST[o][1]+v*COST[o][2]);};
+
+const ACTS=['Обзор','Акт 1 · Как движок понимает мир','Акт 2 · Как движок решает','Акт 3 · Работа в реальном мире','Акт 4 · Скорость и доверие','Итог'];
+const SC=[];
+
+/* ===== 0. Обзор ===== */
+SC.push({id:'overview',act:0,title:'Что делает движок',
+lead:'Знания экспертов и живые данные на входе. Решение, риск и объяснение на выходе.',
+biz:'ontoprob превращает знания экспертов и данные компании в решения, которые можно проверить и объяснить.',
+eng:'Байесовские сети и диаграммы влияния поверх графа знаний (онтологии). Ядро на C++, доступ из Python, командной строки и через MCP для ИИ-агентов.',
+use:['сырьевой трейдинг','логистика','энергетика','банки','агро'],
+frames:[
+ {t:'Каждый день бизнес выбирает, не зная будущего. Пример на всю демонстрацию: груз из Хьюстона можно отправить морем, по железной дороге или подождать, а в Мексиканском заливе бывают штормы.'},
+ {t:'Первый ингредиент — знания экспертов. Их записывают как правила: что на что влияет и насколько сильно.'},
+ {t:'Второй ингредиент — живые данные компании: объекты и связи между ними. Они постоянно обновляются.'},
+ {t:'Движок соединяет правила с данными и считает вероятности. Он не угадывает, а вычисляет по законам теории вероятностей.'},
+ {t:'На выходе — полный ответ: лучший вариант, цена плохого исхода, объяснение выбора и отпечаток для аудита.'},
+ {t:'С движком может работать ИИ-агент. Агент задаёт вопрос и пересказывает ответ, а все числа считает движок.'}],
+build(r){
+  const k=card(r,40,70,250,100,{eyebrow:'вход',title:'Знания экспертов',sub:'правила «причина → следствие»'});
+  const d=card(r,40,230,250,100,{eyebrow:'вход',title:'Живые данные',sub:'порты, суда, штормы, контракты',kind:'fact'});
+  const q=card(r,40,390,250,100,{eyebrow:'вопрос',title:'Как отправить груз?',sub:'морем, по ж/д или подождать',kind:'act'});
+  const ak=ar(r,'M290,120 C340,120 340,235 386,235','ink');
+  const ad=ar(r,'M290,280 L386,280','fact');
+  const aq=ar(r,'M290,440 C340,440 340,325 386,325','act');
+  const eg=G(r,'fx off');E('rect',{x:390,y:150,width:220,height:260,rx:22,cls:'engine'},eg);
+  T(eg,500,256,'ontoprob','big c-prob','middle',28);T(eg,500,288,'движок решений','sub','middle');T(eg,500,338,['вероятности','считаются точно'],'lbl2','middle');
+  const O=[['Решение','ж/д — лучший вариант','act'],['Риск','худшие 10% случаев: $400','risk'],['Объяснение','почему ж/д, а не море','prob'],['Отпечаток','те же данные → те же числа',null]];
+  const outs=O.map((o,i)=>card(r,720,40+i*105,250,90,{eyebrow:'выход',title:o[0],sub:o[1],kind:o[2]}));
+  const oa=O.map((o,i)=>ar(r,`M610,${225+i*35} C665,${225+i*35} 665,${85+i*105} 716,${85+i*105}`,'prob'));
+  const ag=G(r,'fx off');E('rect',{x:390,y:478,width:580,height:52,rx:26,cls:'card k-prob'},ag);
+  T(ag,680,510,'ИИ-агент задаёт вопрос словами → движок отвечает числами','lbl','middle');
+  E('path',{d:'M500,474 L500,414',cls:'arr a-prob dash'},ag);
+  let last=-1;
+  return{set(i){
+    vis(q,true);vis([k,ak],i>=1);vis([d,ad],i>=2);vis([aq,eg],i>=3);vis(outs.concat(oa),i>=4);vis(ag,i>=5);
+    if(i===3&&last!==3){pulse(ak,'ink',900,false,300);pulse(ad,'fact',900,false,450);pulse(aq,'act',900,false,600);}
+    if(i===4&&last!==4)oa.forEach((a,j)=>pulse(a,'prob',900,false,200+j*130));
+    last=i;
+  }};
+}});
+
+/* ===== 1. Знания ===== */
+SC.push({id:'model',act:1,title:'Знания: правила причин и следствий',
+lead:'Эксперт описывает мир через классы объектов и связи между ними. Это обычный текстовый файл.',
+biz:'Знания экспертов перестают жить только в головах и таблицах: они записаны, проверяемы и имеют версию.',
+eng:'Файл модели pm.yaml: классы, переменные, пути по графу, агрегаторы (noisy-OR), таблицы условных вероятностей (CPD), правила чтения свидетельств.',
+use:['база знаний экспертов','регламенты и политики','обучение аналитиков'],
+frames:[
+ {t:'Класс «Шторм» и его свойство: сильный он или нет. Пока других данных нет — сильным оказывается примерно 1 шторм из 5.'},
+ {t:'Класс «Порт» и вопрос, который нас волнует: будет ли в порту затор.'},
+ {t:'Связь берётся из графа: шторм затрагивает регион, а порт находится в регионе. Значит, шторм может повлиять на порт.'},
+ {t:'Правило эксперта: каждый сильный шторм рядом вызывает затор с вероятностью 70%. И 5% — затор без всяких штормов.'},
+ {t:'Ещё одно правило — как читать данные: 10 судов в очереди и больше — признак затора. Данным доверяем на 90%, но через 6 часов — вдвое меньше.'},
+ {t:'Правило пишется один раз для класса и работает для всех портов и всех штормов в графе.'}],
+build(r){
+  const ghosts=G(r,'fx off');
+  [[22,14],[11,7]].forEach(([dx,dy])=>{E('rect',{x:60+dx,y:60+dy,width:300,height:260,rx:12,cls:'card ghost'},ghosts);E('rect',{x:640+dx,y:60+dy,width:300,height:260,rx:12,cls:'card ghost'},ghosts);});
+  const st=card(r,60,60,300,260,{eyebrow:'класс объектов',title:'Шторм'});
+  T(st,76,150,'Сильный?','lbl');
+  E('rect',{x:76,y:166,width:214,height:26,rx:4,cls:'f-grid'},st);E('rect',{x:292,y:166,width:52,height:26,rx:4,cls:'f-prob'},st);
+  T(st,76,216,'нет · 80%','lbl2');T(st,344,216,'да · 20%','lbl2 c-prob','end');
+  T(st,76,290,'обычно 1 шторм из 5 — сильный','sub');
+  const pt=card(r,640,60,300,260,{eyebrow:'класс объектов',title:'Порт'});
+  T(pt,656,150,'Затор в порту?','lbl');
+  E('rect',{x:656,y:166,width:70,height:28,rx:14,cls:'card'},pt);T(pt,691,185,'нет','lbl2','middle');
+  E('rect',{x:734,y:166,width:70,height:28,rx:14,cls:'card k-prob'},pt);T(pt,769,185,'да','lbl2 c-prob','middle');
+  const ev=G(r,'fx off');
+  T(ev,656,236,'правило чтения данных','eyebrow c-fact');
+  T(ev,656,262,'очередь ≥ 10 судов → «да»','sub');
+  T(ev,656,286,'доверие 90%, за 6 ч падает вдвое','sub');
+  const rule=G(r,'fx off');
+  const ra=ar(rule,'M362,195 L636,195','prob');ra.classList.remove('off');
+  T(rule,499,174,'каждый сильный шторм рядом','lbl','middle');
+  T(rule,499,226,'→ затор в 70% случаев','lbl c-prob','middle');
+  T(rule,499,262,'без штормов — 5%','lbl2','middle');
+  const row=G(r,'fx off');
+  T(row,500,378,'связи в графе','eyebrow','middle');
+  const p1=pill(row,90,398,170,50,'Шторм');const p2=pill(row,415,398,170,50,'Регион');const p3=pill(row,740,398,170,50,'Порт');[p1,p2,p3].forEach(x=>vis(x,true));
+  const e1=ar(row,'M262,423 L411,423','ink');const e2=ar(row,'M738,423 L589,423','ink');vis([e1,e2],true);
+  T(row,336,412,'затрагивает','lbl2 halo','middle');T(row,664,412,'находится в','lbl2 halo','middle');
+  const gl=T(r,500,505,'одно правило — для всех портов и всех штормов в графе','lbl c-act','middle');gl.classList.add('fx','off');
+  let last=-1;
+  return{set(i){
+    vis(st,true);vis(pt,i>=1);vis(row,i>=2);vis(rule,i>=3);vis(ev,i>=4);vis([ghosts,gl],i>=5);
+    if(i===2&&last!==2){pulse(e1,'ink',900,false,300);pulse(e2,'ink',900,false,300);}
+    if(i===3&&last!==3)pulse(ra,'prob',1000,false,250);
+    last=i;
+  }};
+}});
+
+/* ===== 2. Данные ===== */
+SC.push({id:'graph',act:1,title:'Данные: живая карта мира',
+lead:'Граф объектов и связей. Движок читает из него только то, что нужно для вопроса, и всегда на один момент времени.',
+biz:'Расчёт опирается на актуальную картину мира, а каждый ответ привязан к конкретному моменту данных.',
+eng:'Интерфейс IGraphSource, снимок на коммите (Omnigraph, JSONL, память), обход expand по правилам модели, лимит max_nodes, срезанные рёбра cut_edges.',
+use:['цифровой двойник цепочки поставок','реестр активов','мониторинг флота'],
+frames:[
+ {t:'Живые данные хранятся в графе: объекты бизнеса и связи между ними. В реальном графе компании их тысячи.'},
+ {t:'Перед расчётом движок фиксирует снимок: все данные берутся на один момент. Если граф обновится во время расчёта, ответ не смешает старое с новым.'},
+ {t:'Вопрос про порт Хьюстон. Движок идёт от порта по связям, которые упомянуты в правилах. Шаг 1 — регион.'},
+ {t:'Шаг 2 — штормы, которые затрагивают регион. Танкеры, контракты и терминалы для этого вопроса не нужны, и движок их не читает.'},
+ {t:'Если окрестность слишком велика, движок ставит лимит. Всё срезанное он помечает и заменяет типичным значением для класса.'},
+ {t:'Итог: прочитаны 4 объекта и 3 связи. Из них движок соберёт схему рассуждения.'}],
+build(r){
+  const pin=G(r,'fx off');E('rect',{x:20,y:18,width:250,height:40,rx:20,cls:'card k-prob'},pin);
+  E('circle',{cx:44,cy:38,r:7,cls:'f-prob'},pin);E('line',{x1:44,y1:45,x2:44,y2:52,style:'stroke:var(--prob);stroke-width:2'},pin);
+  T(pin,60,43,'снимок графа · 12:00','lbl');
+  const ring=E('circle',{cx:780,cy:280,r:660,cls:'ring'},r);ring.style.transform='scale(0.02)';ring.style.opacity=0;
+  const xs=[[560,80,'танкер'],[830,80,'другой порт'],[860,450,'ж/д терминал'],[560,450,'контракт'],[330,505,'страховщик']];
+  const xe=G(r,'fx off');
+  [['M590,100 C620,170 690,205 720,243','идёт в',628,170],['M758,80 L632,80','маршрут',695,70],['M842,428 L812,318','обслуживает',870,385],['M612,432 C650,400 690,350 718,318','доставка в',612,392],['M402,496 L488,462','страхует',446,470]]
+   .forEach(([d,l,x,y])=>{const a=ar(xe,d,'ink');a.classList.remove('off');T(xe,x,y,l,'lbl2 halo','middle');});
+  const xn=xs.map(([x,y,l])=>{const p=pill(r,x-72,y-20,144,40,l,null,'lbl2');return p;});
+  const A=onode(r,150,150,220,70,'Шторм A','тропический');
+  const B=onode(r,150,410,220,70,'Шторм B','ураган, категория 3');
+  const R=onode(r,420,280,250,70,'Побережье залива','регион');
+  const H=onode(r,780,280,240,70,'Порт Хьюстон','очередь 12 судов · 6 ч назад');
+  const C=onode(r,140,280,180,56,'Шторм C','за лимитом',{dash:true});
+  const eA=G(r,'fx off');ar(eA,'M262,165 L330,243','prob').classList.remove('off');T(eA,320,192,'затрагивает','lbl2 halo','start');
+  const eB=G(r,'fx off');ar(eB,'M262,395 L330,317','prob').classList.remove('off');T(eB,320,375,'затрагивает','lbl2 halo','start');
+  const eH=G(r,'fx off');ar(eH,'M658,280 L549,280','prob').classList.remove('off');T(eH,604,266,'находится в','lbl2 halo','middle');
+  const eC=G(r,'fx off');E('path',{d:'M232,280 L293,280',cls:'arr a-risk dash'},eC);T(eC,262,266,'срез','lbl2 c-risk halo','middle');
+  const sum=T(r,420,352,'прочитано: 4 объекта, 3 связи','lbl c-prob','middle');sum.classList.add('fx','off');
+  const main=[A,B,R,H,eA,eB,eH];
+  return{set(i){
+    vis(main.concat(xn,[xe]),true);vis(pin,i>=1);vis([C,eC],i===4);vis(sum,i>=5);
+    const rd=(n,on)=>n.rect.classList.toggle('read',on);
+    rd(H,i>=2);rd(R,i>=2);rd(A,i>=3);rd(B,i>=3);
+    dimm(xn.concat([xe]),i>=2);dimm([A,B,eA,eB],i===2);dimm([R,eH],false);
+    if(i>=2){ring.style.opacity=i>=5?0:.9;ring.style.transform=`scale(${i===2?360/660:1})`;}
+    else{ring.style.opacity=0;ring.style.transform='scale(0.02)';}
+  }};
+}});
+
+/* ===== 3. Сборка рассуждения ===== */
+SC.push({id:'grounding',act:1,title:'Сборка рассуждения под вопрос',
+lead:'Правила плюс прочитанные объекты дают схему рассуждения. Каждый новый факт сдвигает оценку.',
+biz:'Каждое наблюдение сразу меняет оценку, а устаревшие данные автоматически весят меньше. Изменения в мире не требуют пересчёта с нуля.',
+eng:'Граундинг: классы × объекты → байесовская сеть. Жёсткие и мягкие свидетельства с затуханием по half-life. Scalable-путь: свёртка наблюдённых входов агрегатора и поглощение листьев. GroundingCache: hit / evidence / structure.',
+use:['мониторинг портов и складов','оценка рисков в реальном времени','оповещения'],
+ctl:[{id:'q',label:'Очередь в порту',min:0,max:30,step:1,value:12,fmt:v=>`${v} ${pl(v,'судно','судна','судов')}`},{id:'age',label:'Возраст данных',min:0,max:24,step:1,value:6,fmt:v=>v===0?'только что':`${v} ч`}],
+tryFrame:4,
+frames:[
+ {t:'Движок соединил правила и прочитанные объекты в схему рассуждения именно под этот вопрос. Пока фактов нет, вероятность затора — 30%.'},
+ {t:'Факт: шторм A — тропический, то есть не сильный. Одна угроза отпала, оценка падает до 18%.'},
+ {t:'Факт: шторм B — ураган третьей категории. Рядом с портом сильный шторм, оценка подскакивает до 72%.'},
+ {t:'Факт: в очереди 12 судов, это признак затора. Но данным 6 часов, доверие к ним — 45%. Итог — 87%.'},
+ {t:'Подвигайте ползунки. Чем свежее данные, тем сильнее они влияют на оценку. Если судов меньше 10, факт работает против затора.'},
+ {t:'Перед расчётом движок упрощает схему: всё уже известное сворачивается. Было 7 узлов, стало 2, а ответ тот же — 87%.'},
+ {t:'Мир меняется, и движок пересчитывает только нужное. Повторный вопрос — ответ из кэша. Изменилась очередь — обновляется только факт. Появилась новая связь — схема собирается заново.'}],
+build(r,ctx){
+  const A=onode(r,110,110,180,64,'Шторм A','сильный?');
+  const B=onode(r,110,340,180,64,'Шторм B','сильный?');
+  const Gn=onode(r,312,225,196,64,'Сильные штормы','рядом с портом');
+  const P=onode(r,532,225,170,64,'Затор','в порту Хьюстон',{kind:'prob'});
+  const eA=ar(r,'M200,128 L246,190','prob'),eB=ar(r,'M200,322 L246,260','prob'),eG=ar(r,'M410,225 L443,225','prob');
+  const cA=pill(r,20,150,180,32,'тропический → «нет»','fact','lbl2');
+  const cB=pill(r,20,380,180,32,'категория 3 → «да»','fact','lbl2');
+  const cQ=G(r,'fx off');E('rect',{x:422,y:318,width:220,height:58,rx:12,cls:'card k-fact'},cQ);
+  const q1=T(cQ,532,341,'очередь 12 судов → «да»','lbl','middle');const q2=T(cQ,532,364,'6 ч назад · доверие 45%','lbl2','middle');
+  E('path',{d:'M532,318 L532,262',cls:'arr a-fact dash'},cQ);
+  const fold=onode(r,312,225,196,64,'Свёрнуто','штормы + фон',{kind:'fact'});
+  const cnt=T(r,20,470,'Полная схема: 7 узлов → после упрощения: 2. Ответ тот же.','lbl');cnt.classList.add('fx','off');
+  const gg=G(r,'fx off');
+  T(gg,660,78,'вероятность затора в Хьюстоне','eyebrow');
+  const big=T(gg,660,165,'30%','big c-prob',null,76);const bigT=tw(big,pct);
+  const bar=hbar(gg,660,190,300,14,'prob');vis(bar,true);
+  const rows=[['без фактов',.2974],['+ шторм A слабый',.183],['+ шторм B сильный',.715],['+ очередь судов',.8687]].map(([l,v],j)=>{
+    const y=255+j*40;const g=G(gg,'fx off');T(g,660,y,l,'lbl2');const b=hbar(g,820,y-11,90,10,'prob');vis(b,true);const n=T(g,960,y,'','num','end');const nt=tw(n,pct);return{g,b,nt,v};});
+  const ch=[['тот же вопрос','ответ из кэша','мгновенно',null],['очередь стала 4 судна','обновлён только факт','затор: 87% → 49%','fact'],['новый шторм в регионе','схема собрана заново','изменилась структура','prob']]
+    .map((c,j)=>card(r,20+j*328,436,310,96,{eyebrow:c[0],title:c[1],sub:c[2],kind:c[3]}));
+  const net=[A,B,Gn,eA,eB,cA,cB];
+  return{set(i){
+    vis([A,B,Gn,P,eA,eB,eG,gg],true);vis(cA,i>=1);vis(cB,i>=2);vis(cQ,i>=3);
+    const vals=[.2974,.183,.715,.8687];
+    let v=i<=3?vals[i]:.8687;
+    const q=ctx.v('q'),age=ctx.v('age');
+    if(i===4){v=portP(q,age);const w=Math.round(90*Math.pow(2,-age/6));q1.textContent=`очередь ${q} ${pl(q,'судно','судна','судов')} → «${q>=10?'да':'нет'}»`;q2.textContent=`${age===0?'только что':age+' ч назад'} · доверие ${w}%`;}
+    else{q1.textContent='очередь 12 судов → «да»';q2.textContent='6 ч назад · доверие 45%';}
+    bigT.set(v);bar.set(v);
+    rows.forEach((rw,j)=>{const show=j<=Math.min(i,3);vis(rw.g,show);const rv=(j===3&&i===4)?v:rw.v;if(show){rw.b.set(rw.v===undefined?0:rv);rw.nt.set(rv);}});
+    const folded=i>=5;
+    net.forEach(n=>{n.style.transform=folded?`translate(${(310-(n===A||n===cA?110:n===B||n===cB?110:310))*0.6}px,${(225-(n===A||n===cA?120:n===B||n===cB?340:225))*0.6}px)`:'';});
+    vis(net,!folded&&true);if(!folded){vis(cA,i>=1);vis(cB,i>=2);}
+    vis(fold,folded);vis(cnt,i===5);vis(ch,i>=6);
+  }};
+}});
+
+/* ===== 4. Рассуждение в обе стороны ===== */
+SC.push({id:'reasoning',act:1,title:'Рассуждение в обе стороны',
+lead:'От причины к следствию — это прогноз. От следствия к причине — это диагностика. Движок делает и то и другое одним механизмом.',
+biz:'Один механизм отвечает и на вопрос «что будет?», и на вопрос «почему так вышло?». Новый факт пересчитывает только то, что изменилось.',
+eng:'Дерево сочленений (junction tree), передача сообщений Shafer–Shenoy и Hugin, инкрементальное обновление, самая вероятная конфигурация (MPE) и k лучших конфигураций (Nilsson).',
+use:['разбор инцидентов','поиск причин задержек','диагностика оборудования'],
+frames:[
+ {t:'Простая цепочка: шторм в заливе может закрыть порт, а закрытый порт задерживает груз. Без фактов: шторм — 40%, порт закрыт — 50%, опоздание — 35%.'},
+ {t:'Обычный прогноз идёт по стрелкам: от причин к последствиям.'},
+ {t:'Пришёл факт: груз опоздал.'},
+ {t:'Движок рассуждает и в обратную сторону. Раз груз опоздал, порт, скорее всего, был закрыт — 86%. А вероятность шторма выросла с 40% до 57%.'},
+ {t:'Движок может перечислить самые вероятные объяснения случившегося и вес каждого.'},
+ {t:'Другой факт: груз пришёл вовремя. Движок не пересчитывает всё заново, а обновляет только изменившуюся часть. Шторм — 31%.'}],
+build(r){
+  const N=[['Шторм в заливе',170],['Порт закрыт',500],['Груз опоздал',830]].map(([t,cx])=>{
+    const g=G(r,'fx off');g.rect=E('rect',{x:cx-130,y:120,width:260,height:150,rx:14,cls:'card'},g);
+    T(g,cx-112,156,t,'ttl');const n=T(g,cx-112,226,'','big c-prob',null,42);g.n=tw(n,pct);g.b=hbar(g,cx-112,244,224,10,'prob');vis(g.b,true);return g;});
+  const a1=ar(r,'M302,195 L366,195','prob'),a2=ar(r,'M632,195 L696,195','prob');
+  const fc=pill(r,700,72,260,34,'факт: груз опоздал','fact','lbl');
+  const st=G(r,'fx off');T(st,40,335,'самые вероятные объяснения, если груз опоздал','eyebrow');
+  [['шторм был → порт закрыт → опоздание',.5486],['шторма не было, но порт закрыт → опоздание',.3086],['порт работал, опоздание по другой причине',.12],['шторм был, порт работал, опоздание всё равно',.0229]].forEach(([s,v],j)=>{
+    const y=372+j*42;T(st,40,y,s,'lbl');const b=hbar(st,600,y-12,280,12,'prob');vis(b,true);b.set(v);T(st,960,y,pct(v),'num','end');});
+  const inc=T(r,500,360,'пересчитано одно сообщение из двух — второе взято из памяти','lbl c-act','middle');inc.classList.add('fx','off');
+  let last=-1;
+  return{set(i){
+    vis(N.concat([a1,a2]),true);
+    const vals=i<=1?[.4,.5,.35]:i===2?[.4,.5,1]:i<=4?[.5714,.8571,1]:[.3077,.3077,0];
+    N.forEach((g,j)=>{g.n.set(vals[j]);g.b.set(vals[j]);});
+    setKind(N[2],i>=2?'fact':null);N[2].querySelector('.big').setAttribute('class','big '+(i>=2?'c-fact':'c-prob'));
+    vis(fc,i>=2);fc.t.textContent=i>=5?'факт: пришёл вовремя':'факт: груз опоздал';
+    vis(st,i===4);vis(inc,i===5);
+    if(i===1&&last!==1){pulse(a1,'prob',800,false,200);pulse(a2,'prob',800,false,900);}
+    if(i===3&&last!==3){pulse(a2,'fact',800,true,100);pulse(a1,'fact',800,true,800);}
+    if(i===5&&last!==5){pulse(a2,'fact',800,true,100);}
+    last=i;
+  }};
+}});
+
+/* ===== 5. Решение ===== */
+SC.push({id:'decision',act:2,title:'Выбор лучшего варианта',
+lead:'Три варианта отправки, три варианта погоды. Движок взвешивает каждую цену по вероятности.',
+biz:'Решение принимается с учётом всех вариантов будущего и их вероятностей. Добавить вариант или критерий — значит добавить строку, а не переписывать логику.',
+eng:'Диаграмма влияния (LIMID), ожидаемая полезность E[U], трюк с индикатором полезности: одно распространение даёт все E[U]. SPU для нескольких решений, цель — взвешенная сумма критериев.',
+use:['выбор маршрута','закупки','ценообразование'],
+ctl:[{id:'v',label:'Вероятность сильного шторма',min:0,max:40,step:1,value:10,fmt:v=>v+'%'}],
+tryFrame:4,
+frames:[
+ {t:'Теперь решение. Три варианта отправки и три варианта погоды. Метеорологи дают вероятности: спокойно — 60%, шторм — 30%, сильный шторм — 10%.'},
+ {t:'Для каждой пары «вариант × погода» известна цена. Море дёшево в хорошую погоду, но в сильный шторм обходится в $900.'},
+ {t:'Движок взвешивает каждую цену по вероятности погоды. Средние затраты: море — $240, ж/д — $235, ожидание — $350.'},
+ {t:'Лучший вариант — ж/д. Выигрыш у моря всего $5. Это важная деталь, к ней вернёмся в главе про объяснения.'},
+ {t:'Подвигайте вероятность сильного шторма. Ниже примерно 9% выгоднее море, выше — ж/д. Все варианты пересчитываются за одно вычисление.'}],
+build(r,ctx){
+  const cols=[330,490,650],W=['Спокойно','Шторм','Сильный шторм'];
+  const hd=G(r,'fx off');
+  const pT=cols.map((cx,j)=>{T(hd,cx,78,W[j],'hd','middle');const t=T(hd,cx,104,'','num c-prob','middle');const b=hbar(hd,cx-50,114,100,6,'prob');vis(b,true);return{t:tw(t,pct),b};});
+  T(hd,30,104,'вероятность погоды','eyebrow');
+  const ys=[190,280,370],names=['Море','Ж/д','Ждать'],subs=['дёшево в хорошую погоду','надёжнее при шторме','простой стоит всегда'],keys=['sea','rail','hold'];
+  const hl=E('rect',{x:18,y:0,width:964,height:84,rx:14,cls:'besthl off'},r);
+  const lab=G(r,'fx off');ys.forEach((y,j)=>{T(lab,30,y-2,names[j],'ttl');T(lab,30,y+20,subs[j],'sub');});
+  const tiles=G(r,'fx off');
+  ys.forEach((y,j)=>cols.forEach((cx,k)=>{const c=COST[keys[j]][k];E('rect',{x:cx-68,y:y-32,width:136,height:64,rx:10,cls:'f-risk','fill-opacity':(0.08+0.47*(c-100)/800).toFixed(3)},tiles);E('rect',{x:cx-68,y:y-32,width:136,height:64,rx:10,style:'fill:none;stroke:var(--rule)'},tiles);T(tiles,cx,y+7,'$'+c,'num','middle',20);}));
+  const rc=G(r,'fx off');T(rc,780,78,'Средние затраты','hd');T(rc,780,100,'с учётом вероятностей','lbl2');
+  const bars=ys.map(y=>{const b=hbar(rc,780,y-8,150,16,'ink');vis(b,true);const t=T(rc,968,y+6,'','num','end');return{b,t:tw(t,usd)};});
+  const verdict=T(r,30,470,'','ttl c-act');verdict.classList.add('fx','off');
+  const th=T(r,30,505,'порог: при ≈ 9% сильных штормов море и ж/д стоят одинаково','lbl2');th.classList.add('fx','off');
+  return{set(i){
+    const v=i===4?ctx.v('v')/100:.1;const P=[2*(1-v)/3,(1-v)/3,v];
+    vis([hd,lab],true);pT.forEach((p,k)=>{p.t.set(P[k]);p.b.set(P[k]);});
+    vis(tiles,i>=1);vis(rc,i>=2);
+    const e=evc(v);bars.forEach((b,j)=>{b.b.set(i>=2?e[j]/500:0);b.t.set(e[j]);});
+    const best=e.indexOf(Math.min(...e));const sorted=[...e].sort((a,b)=>a-b);
+    hl.classList.toggle('off',i<3);hl.style.transform=`translateY(${ys[best]-42}px)`;
+    vis(verdict,i>=3);verdict.textContent=`Лучший вариант — ${names[best].toLowerCase()}: дешевле следующего на ${usd(sorted[1]-sorted[0])} в среднем`;
+    vis(th,i===4);
+  }};
+}});
+
+/* ===== 6. Риск ===== */
+SC.push({id:'risk',act:2,title:'Цена плохого дня',
+lead:'Средний результат скрывает, какими бывают плохие дни. Движок показывает и хвост распределения.',
+biz:'Компания видит не только средний результат, но и цену плохого дня. Выбор можно делать в соответствии со своей политикой риска.',
+eng:'Атомы исходов {u, p}, CVaR потерь, P(loss > X), сожаление (regret) на общих случайных числах. Для гибридных сетей — точная смесь гауссиан и бисекция квантиля (exact_clg).',
+use:['лимиты риска','хеджирование','страхование грузов'],
+frames:[
+ {t:'У моря и ж/д почти одинаковые средние затраты: $240 и $235. Каждая полоска — один из 100 возможных исходов. Чем темнее полоска, тем дороже исход.'},
+ {t:'Отсортируем исходы от худшего к лучшему.'},
+ {t:'Средние потери в худших 10% исходов: у моря — $900, у ж/д — $400, у ожидания — $350. Эту меру называют CVaR.'},
+ {t:'Шанс потерять больше $500: у моря — 10%, у ж/д и у ожидания — ноль.'},
+ {t:'Ещё одна мера — сожаление: сколько в среднем теряешь по сравнению с вариантом, который оказался бы лучшим при известной погоде. У ж/д оно минимальное — $65.'},
+ {t:'Если исход — не три сценария, а непрерывная величина, например задержка в днях, движок считает риск точно, по формулам, без симуляций: $900,0 / $401,4 / $367,6.'}],
+build(r){
+  const ys=[140,265,390],names=['Море','Ж/д','Ждать'],keys=['sea','rail','hold'],avg=[240,235,350],cvar=[900,400,350],reg=[70,65,180],pl5=['10%','0%','0%'],cx=['$900,0','$401,4','$367,6'];
+  const rnd=rng(7);const perm=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(rnd()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]];}
+  const wOf=d=>d<60?0:d<90?1:2;
+  const lab=G(r,'fx off');const regT=G(r,'fx off');
+  ys.forEach((y,j)=>{T(lab,30,y-4,names[j],'ttl');T(lab,30,y+18,`в среднем $${avg[j]}`,'sub');T(regT,30,y+42,`сожаление $${reg[j]}`,'lbl2 c-act');});
+  const strips=G(r,'fx off');const cells=[];
+  ys.forEach((y,j)=>{const days=[...Array(100).keys()];const sorted=[...days].sort((a,b)=>COST[keys[j]][wOf(b)]-COST[keys[j]][wOf(a)]||a-b);const rank={};sorted.forEach((d,k)=>rank[d]=k);
+    days.forEach(d=>{const c=COST[keys[j]][wOf(d)];const el=E('rect',{x:200,y:y-26,width:6.2,height:52,rx:1.5,cls:'f-risk cell','fill-opacity':(0.08+0.62*(c-100)/800).toFixed(3)},strips);el.style.transitionDelay=(rank[d]*6)+'ms';cells.push({el,shuf:perm.indexOf(d),sort:rank[d],c});});});
+  const br=G(r,'fx off');ys.forEach((y,j)=>{E('rect',{x:196,y:y-32,width:76,height:64,rx:6,cls:'brk'},br);T(br,200,y-40,`худшие 10%: $${cvar[j]}`,'lbl c-risk');});
+  const pl5G=G(r,'fx off');ys.forEach((y,j)=>T(pl5G,920,y-40,`потеря > $500: ${pl5[j]}`,'lbl2','end'));
+  const X=v=>200+(v+1300)/1300*720;
+  const atoms=[[[.6,-100,20],[.3,-300,50],[.1,-900,100]],[[.6,-200,20],[.3,-250,30],[.1,-400,50]],[[1,-350,10]]],qs=[-508.58,-315.15,-362.82];
+  const npdf=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*2.5066283);
+  const dens=G(r,'fx off');
+  ys.forEach((y,j)=>{const base=y+26,H=56;const pts=[];let mx=0;for(let v=-1300;v<=0;v+=4){const p=atoms[j].reduce((s,[w,m,sd])=>s+w*npdf(v,m,sd),0);pts.push([v,p]);mx=Math.max(mx,p);}
+    const yy=p=>base-H*Math.sqrt(p/mx);
+    E('path',{d:'M'+X(-1300)+','+base+' '+pts.map(([v,p])=>`L${X(v).toFixed(1)},${yy(p).toFixed(1)}`).join(' ')+` L${X(0)},${base} Z`,cls:'dens'},dens);
+    const tp=pts.filter(([v])=>v<=qs[j]);E('path',{d:'M'+X(-1300)+','+base+' '+tp.map(([v,p])=>`L${X(v).toFixed(1)},${yy(p).toFixed(1)}`).join(' ')+` L${X(qs[j]).toFixed(1)},${base} Z`,cls:'tail'},dens);
+    T(dens,920,y-40,`точный CVaR: ${cx[j]}`,'lbl c-risk','end');});
+  E('line',{x1:200,y1:470,x2:920,y2:470,cls:'axis'},dens);
+  for(let c=1200;c>=0;c-=200){E('line',{x1:X(-c),y1:470,x2:X(-c),y2:476,cls:'axis'},dens);T(dens,X(-c),494,'$'+c,'lbl2 mono','middle');}
+  T(dens,560,522,'затраты, $ · форма распределения в сжатом масштабе','lbl2','middle');
+  return{set(i){
+    vis(lab,true);vis(strips,i<=4);vis(regT,i===4);vis(br,i>=2&&i<=4);vis(pl5G,i===3);vis(dens,i===5);
+    cells.forEach(c=>{c.el.style.transform=`translateX(${(i>=1?c.sort:c.shuf)*7.2}px)`;c.el.classList.toggle('dim',i===3&&c.c<=500);});
+  }};
+}});
+
+/* ===== 7. Цена информации ===== */
+SC.push({id:'voi',act:2,title:'Сколько стоит знать заранее',
+lead:'Движок считает, сколько денег сэкономило бы знание до принятия решения. Это верхняя цена данных.',
+biz:'Движок отвечает на вопрос, какие данные стоит покупать или собирать и сколько они на самом деле стоят для бизнеса.',
+eng:'Ценность информации: EVPI и VOI по кандидатам, отсев по d-разделению, ранжирование по взаимной информации при ограниченном бюджете; информационные родители решений и политика.',
+use:['покупка данных','планирование инспекций','бюджет на исследования'],
+frames:[
+ {t:'Сейчас лучший вариант — ж/д: в среднем $235. А что, если бы погода была известна заранее?'},
+ {t:'Тогда мы выбирали бы под каждую погоду: спокойно — море, шторм — ж/д, сильный шторм — ждать.'},
+ {t:'В среднем это стоило бы $170 вместо $235.'},
+ {t:'Разница — $65. Столько стоит идеальное знание погоды. Платить за такие данные больше $65 на отправку невыгодно.'},
+ {t:'Настоящий прогноз ошибается. С ним правило такое: «хороший» прогноз — море, «плохой» — ж/д. Средние затраты $190,5, значит прогноз стоит $44,5 на отправку.'},
+ {t:'Так движок сравнивает все источники данных и ранжирует их по пользе. Данные, которые не влияют на решение, отсеиваются сразу, без вычислений.'}],
+build(r){
+  const now=card(r,40,215,250,104,{eyebrow:'решаем сейчас',title:'Ж/д',sub:'в среднем $235',kind:'act'});
+  const root=G(r,'fx off');E('circle',{cx:380,cy:267,r:22,cls:'card k-prob'},root);T(root,380,276,'?','big c-prob','middle',22);
+  const ra=ar(r,'M292,267 L354,267','ink');
+  const l1=T(r,380,228,'если бы знали погоду','lbl2','middle'),l2=T(r,380,228,'если есть прогноз','lbl2','middle');[l1,l2].forEach(x=>x.classList.add('fx','off'));
+  const tr1=G(r,'fx off'),tr2=G(r,'fx off');
+  const L1=[['Спокойно · 60%','→ море: $100',110],['Шторм · 30%','→ ж/д: $250',267],['Сильный шторм · 10%','→ ждать: $350',424]];
+  const b1=L1.map(([t,s,y])=>{const a=ar(tr1,`M402,267 C460,267 460,${y} 516,${y}`,'prob');const c=card(tr1,520,y-36,270,72,{title:t,sub:s});const a2=ar(tr1,`M790,${y} C820,${y} 810,267 826,267`,'ink');return[a,c,a2];});
+  const s1=card(tr1,830,222,140,90,{eyebrow:'в среднем',title:'$170',kind:'prob'});
+  const L2=[['Прогноз «хорошо» · 64%','→ море: $141',170],['Прогноз «плохо» · 36%','→ ж/д: $279',364]];
+  const b2=L2.map(([t,s,y])=>{const a=ar(tr2,`M402,267 C460,267 460,${y} 516,${y}`,'prob');const c=card(tr2,520,y-36,270,72,{title:t,sub:s});const a2=ar(tr2,`M790,${y} C820,${y} 810,267 826,267`,'ink');return[a,c,a2];});
+  const s2=card(tr2,830,222,140,90,{eyebrow:'в среднем',title:'$190,5',kind:'prob'});
+  const bd=G(r,'fx off');E('rect',{x:220,y:470,width:560,height:56,rx:28,cls:'card k-act'},bd);const bdT=T(bd,500,504,'','ttl c-act','middle');
+  const rk=G(r,'fx off');T(rk,470,150,'рейтинг источников данных по пользе','eyebrow');
+  [['точная погода',65],['прогноз погоды',44.5],['данные, не связанные с решением',0]].forEach(([l,v],j)=>{const y=190+j*66;T(rk,470,y,l,'lbl');const b=hbar(rk,470,y+12,380,12,'act');vis(b,true);b.set(v/70);T(rk,960,y,v?('$'+dec(v,v%1?1:0)):'$0 · отсеяно','num','end');});
+  let last=-1;
+  return{set(i){
+    vis([now,ra,root],true);vis(l1,i>=1&&i<=3);vis(l2,i===4);
+    const t1=i>=1&&i<=3;vis(tr1,t1);b1.forEach(x=>vis(x,t1));vis(s1,t1&&i>=2);
+    const t2=i===4;vis(tr2,t2);b2.forEach(x=>vis(x,t2));vis(s2,t2);
+    vis(bd,i===3||i===4);bdT.textContent=i===4?'Реальный прогноз стоит $44,5 на отправку':'Идеальное знание погоды стоит $65 на отправку';
+    vis(rk,i===5);
+    if(i===1&&last!==1)b1.forEach((x,j)=>pulse(x[0],'prob',700,false,300+j*120));
+    last=i;
+  }};
+}});
+
+/* ===== 8. Объяснение ===== */
+SC.push({id:'explain',act:2,title:'Почему именно так',
+lead:'Движок показывает, на чём держится выбор и что должно измениться, чтобы он поменялся.',
+biz:'Решение можно защитить перед руководством: видно, на чём оно держится и при каких условиях его стоит пересмотреть.',
+eng:'Session::explain: лучший и второй вариант, MPE при лучшем варианте, delta_advantage по переменным, пути влияния по рёбрам онтологии; флипы с проверкой свежим decide() (verified).',
+use:['отчёт для правления','комплаенс','разбор спорных решений'],
+frames:[
+ {t:'Движок объясняет выбор. Ж/д и море почти уравновешены: преимущество ж/д — всего $5.'},
+ {t:'Самая вероятная ситуация — спокойная погода. В такой день море дешевле на $100. Этот факт сдвигает весы на $105 против ж/д.'},
+ {t:'Значит, выбор ж/д держится не на типичном дне, а на защите от редкого сильного шторма. Такое объяснение можно показать руководителю.'},
+ {t:'Каждый довод привязан к пути в графе: какой объект и через какие связи повлиял на решение.'},
+ {t:'И главное: что должно измениться, чтобы решение поменялось. Движок находит такие условия и перепроверяет их отдельным расчётом.'}],
+build(r){
+  T(r,500,40,'Почему ж/д, а не море?','ttl','middle');
+  const sc=pill(r,370,58,260,32,'типичный день: спокойно (60%)','prob','lbl2');
+  const bal=G(r,'fx off');
+  E('path',{d:'M500,190 L474,318 L526,318 Z',cls:'card'},bal);E('rect',{x:440,y:318,width:120,height:10,rx:3,cls:'f-ink'},bal);
+  const beam=E('line',{cls:'beam'},bal);E('circle',{cx:500,cy:190,r:7,cls:'f-ink'},bal);
+  const mkPan=(name)=>{const g=G(bal);E('line',{x1:0,y1:0,x2:-70,y2:70,cls:'string'},g);E('line',{x1:0,y1:0,x2:70,y2:70,cls:'string'},g);E('path',{d:'M-78,70 Q0,96 78,70 Z',cls:'pan'},g);
+    E('rect',{x:-90,y:100,width:180,height:54,rx:10,cls:'card'},g);T(g,0,122,name,'hd','middle');g.v=T(g,0,144,'','num','middle');return g;};
+  const pL=mkPan('Ж/д'),pR=mkPan('Море');
+  const ro=G(r,'fx off');const r1=T(ro,500,392,'','lbl c-act','middle'),r2=T(ro,500,418,'','lbl2','middle');
+  let ang=0,tgt=0,raf=0;
+  const draw=a=>{const rad=a*Math.PI/180,L=230,c=Math.cos(rad),s=Math.sin(rad);const lx=500-L*c,ly=190-L*s,rx=500+L*c,ry=190+L*s;
+    beam.setAttribute('x1',lx);beam.setAttribute('y1',ly);beam.setAttribute('x2',rx);beam.setAttribute('y2',ry);
+    pL.setAttribute('transform',`translate(${lx},${ly})`);pR.setAttribute('transform',`translate(${rx},${ry})`);};
+  const go=a=>{tgt=a;cancelAnimationFrame(raf);if(reduce){ang=a;draw(a);return;}const st=()=>{ang+=(tgt-ang)*.08;draw(ang);if(Math.abs(tgt-ang)>.02)raf=requestAnimationFrame(st);else{ang=tgt;draw(ang);}};raf=requestAnimationFrame(st);};
+  const tilt=adv=>-Math.sign(adv)*Math.min(16,2+Math.abs(adv)*.14);
+  draw(0);
+  const path=G(r,'fx off');T(path,500,444,'путь влияния в графе','eyebrow','middle');
+  [[30,'Шторм B',170],[300,'Побережье залива',200],[600,'Порт Хьюстон',170],[850,'выбор: ж/д',130]].forEach(([x,t,w],j)=>{const p=pill(path,x,462,w,44,t,j===3?'act':j===0?'fact':null);vis(p,true);});
+  [['M202,484 L296,484','затрагивает',249],['M596,484 L502,484','находится в',549],['M772,484 L846,484','',0]].forEach(([d,l,x])=>{const a=ar(path,d,'prob');vis(a,true);if(l)T(path,x,476,l,'lbl2 halo','middle');});
+  const fl=[['если погода спокойная','→ море','выигрыш $100','fact'],['если сильный шторм','→ ждать','ж/д дороже на $50','fact'],['если шанс шторма < 9%','→ море','см. главу «Выбор варианта»','prob']].map((c,j)=>card(r,20+j*328,440,310,96,{eyebrow:c[0],title:c[1],sub:c[2],kind:c[3]}));
+  return{set(i){
+    vis([bal],true);vis(sc,i===1||i===2);
+    const calm=i===1;pL.v.textContent=calm?'$200':'$235';pR.v.textContent=calm?'$100':'$240';
+    go(calm?tilt(-100):tilt(5));
+    vis(ro,i<=2);
+    if(i===0){r1.textContent='перевес ж/д: $5';r2.textContent='в среднем по всем вариантам погоды';}
+    if(i===1){r1.textContent='в спокойный день море выгоднее на $100';r2.textContent='вклад этого факта: −$105 к перевесу ж/д';}
+    if(i===2){r1.textContent='выбор держится на защите от сильного шторма';r2.textContent='в сильный шторм: море $900, ж/д $400';}
+    vis(path,i===3);vis(fl,i===4);
+  }};
+}});
+
+/* ===== 9. Сценарии ===== */
+SC.push({id:'scenarios',act:3,title:'Сценарии и политика выбора',
+lead:'Когда будущее спорно, движок не заставляет выбирать один прогноз. Он показывает лучший вариант при каждом правиле выбора.',
+biz:'Правило выбора — это политика компании, а не математика. Движок показывает, какой вариант лучший при каждой политике, и где политики расходятся.',
+eng:'Задача решения: сценарии с весами, правила expected, cvar, exp_utility, minimax_regret, lexicographic; Парето и MAUT; куб ProblemItem.cube с выгрузкой в xarray, pandas и Arrow.',
+use:['стратегическое планирование','стресс-тесты','инвестиционные комитеты'],
+frames:[
+ {t:'Аналитики спорят о будущем: обычный сезон или сезон штормов? Каждый сценарий получает вес: 70% и 30%.'},
+ {t:'В каждом сценарии свои средние затраты. Ожидание стоит одинаково, а море в сезон штормов обходится дорого.'},
+ {t:'Правило «лучше в среднем» смешивает сценарии по весам. Выигрывает ж/д — $284,5.'},
+ {t:'Правило «минимум сожаления»: насколько сильно можно пожалеть в самом неудачном сценарии. Снова ж/д — не больше $50.'},
+ {t:'Правило «защита от худшего»: средние затраты в худших 10% случаев. Здесь выигрывает ожидание — $350 против $400 у ж/д.'},
+ {t:'Все результаты хранятся в «кубе»: варианты × критерии × сценарии × статистики. Справа — настоящая клетка куба из задачи про недвижимость.'}],
+build(r){
+  const C=[290,420,600,750,895];
+  const mx=G(r,'fx off');
+  T(mx,355,36,'сценарии','eyebrow','middle');T(mx,750,36,'правила выбора','eyebrow','middle');E('line',{x1:505,y1:26,x2:505,y2:360,cls:'divider'},mx);
+  const H=[['Базовый','вес 70%'],['Сезон штормов','вес 30%'],['В среднем','смесь по весам'],['Макс. сожаление','меньше — лучше'],['Худшие 10%','защита от худшего']];
+  const hdr=H.map(([a,b],j)=>{const g=G(mx,'fx off');T(g,C[j],72,a,'hd','middle');T(g,C[j],94,b,'lbl2','middle');return g;});
+  const ys=[160,240,320],names=['Море','Ж/д','Ждать'];
+  ys.forEach((y,j)=>T(mx,30,y+6,names[j],'ttl'));
+  const V=[[240,900,438,550,900],[235,400,284.5,50,400],[350,350,350,115,350]];
+  const winIdx=[null,null,1,1,2];
+  const wins=C.map((cx,k)=>{if(winIdx[k]==null)return null;const y=ys[winIdx[k]];return E('rect',{x:cx-58,y:y-24,width:116,height:42,rx:10,cls:'win fx off'},mx);});
+  const cells=C.map((cx,k)=>{const g=G(mx,'fx off');ys.forEach((y,j)=>{const v=V[j][k];T(g,cx,y+6,'$'+(v%1?dec(v):v),'num','middle');});return g;});
+  const cube=G(r,'fx off');
+  const ox=150,oy=220,s=80,dx=34,dy=-26;
+  for(let j=0;j<3;j++)for(let d=0;d<3;d++){const x0=ox+j*s+d*dx,y0=oy+d*dy;E('path',{d:`M${x0},${y0} L${x0+s},${y0} L${x0+s+dx},${y0+dy} L${x0+dx},${y0+dy} Z`,cls:'card'},cube);}
+  for(let k=0;k<3;k++)for(let d=0;d<3;d++){const x0=ox+3*s+d*dx,y0=oy+k*s+d*dy;E('path',{d:`M${x0},${y0} L${x0+dx},${y0+dy} L${x0+dx},${y0+dy+s} L${x0},${y0+s} Z`,cls:'card'},cube);}
+  for(let j=0;j<3;j++)for(let k=0;k<3;k++){E('rect',{x:ox+j*s,y:oy+k*s,width:s,height:s,cls:'card'+(j===0&&k===0?' k-act':'')},cube);}
+  T(cube,ox+120,oy+3*s+30,'варианты →','lbl2','middle');
+  const vt=T(cube,0,0,'критерии →','lbl2','middle');vt.setAttribute('transform',`translate(${ox-18},${oy+120}) rotate(-90)`);
+  T(cube,ox+3*s+50,oy-92,'сценарии ↗','lbl2','middle');
+  E('path',{d:`M${ox+60},${oy+30} C380,170 480,150 556,150`,cls:'arr a-act dash'},cube);
+  const info=card(cube,560,90,410,370,{eyebrow:'клетка куба · недвижимость',title:'Купить · прирост капитала',sub:'базовый сценарий',kind:null});vis(info,true);
+  T(cube,576,206,'статистики','eyebrow');
+  [['среднее','1 358,3'],['в 5% случаев хуже, чем','−1 500'],['в 5% случаев лучше, чем','1 800'],['средний итог худшего хвоста','−1 142']].forEach(([l,v],j)=>{const y=244+j*50;T(cube,576,y,l,'lbl');T(cube,954,y,v,'num','end');E('line',{x1:576,y1:y+18,x2:954,y2:y+18,style:'stroke:var(--grid)'},cube);});
+  return{set(i){
+    vis(mx,i<=4);vis(cube,i===5);
+    vis(hdr[0],true);vis(hdr[1],true);vis([cells[0],cells[1]],i>=1);
+    [2,3,4].forEach(k=>{vis([hdr[k],cells[k]],i>=k);vis(wins[k],i>=k);});
+  }};
+}});
+
+/* ===== 10. Время ===== */
+SC.push({id:'time',act:3,title:'Оценка, которая живёт во времени',
+lead:'Данные приходят день за днём. Движок обновляет оценку на каждом шаге и не тащит за собой всю историю.',
+biz:'Оценки обновляются сами по мере поступления данных, а не раз в квартал. Опоздавшие данные не ломают картину.',
+eng:'Динамическая байесовская сеть (temporal CPD), фильтр TemporalFilter со скользящим окном из двух срезов, поздние наблюдения (кольцо из 32 состояний), фильтр частиц, FilterWatch, HorizonQuery.',
+use:['мониторинг флота','прогнозы погоды и спроса','раннее предупреждение'],
+frames:[
+ {t:'Мир меняется каждый день. Утро первого дня: вероятность шторма — 30%.'},
+ {t:'Пришёл прогноз «ясно». Вероятность шторма падает до 9%.'},
+ {t:'Погода инертна: начавшийся шторм на следующий день держится с вероятностью 70%. К утру второго дня — 25%.'},
+ {t:'Прогноз: штормовое предупреждение. Вероятность шторма — 63%.'},
+ {t:'Утро третьего дня — 52%. Прогноз снова «ясно» — 20%.'},
+ {t:'Движок хранит не всю историю, а одну короткую сводку, поэтому каждый шаг стоит одинаково — и через неделю, и через год. Если отчёт опоздал, движок откатывается назад, пересчитывает, и итог совпадает с правильным порядком.'},
+ {t:'На живых данных от изменения в графе до обновлённой оценки проходит 9 мс. Движок также отвечает на вопрос «решать сейчас или подождать следующего прогноза».'}],
+build(r){
+  const cx=[210,500,790],base=400,Hm=240;
+  const fc=[['прогноз: ясно',null],['прогноз: шторм','risk'],['прогноз: ясно',null]];
+  const vals=[[.3,.0916],[.2458,.6348],[.5174,.2014]];
+  const win=G(r,'fx off');E('rect',{x:80,y:36,width:550,height:404,rx:16,style:'fill:none;stroke:var(--act);stroke-width:2;stroke-dasharray:7 6'},win);T(win,96,462,'окно из двух дней · в памяти одна сводка','lbl2 c-act');
+  const days=cx.map((c,d)=>{const g=G(r,'fx off');T(g,c,64,`День ${d+1}`,'ttl','middle');
+    const chip=pill(g,c-100,80,200,32,fc[d][0],fc[d][1],'lbl2');
+    const b0=vbar(g,c-70,base,56,Hm,'prob'),b1=vbar(g,c+14,base,56,Hm,'prob');
+    E('line',{x1:c-90,y1:base,x2:c+90,y2:base,cls:'axis'},g);
+    T(g,c-42,base+24,'утро','lbl2','middle');T(g,c+42,base+24,'после','lbl2','middle');
+    const n0=T(g,c-42,0,'','num','middle'),n1=T(g,c+42,0,'','num c-prob','middle');
+    return{g,chip,b0,b1,n0,n1,v:vals[d]};});
+  const ar1=ar(r,'M290,250 C330,214 380,214 420,250','ink'),ar2=ar(r,'M580,250 C620,214 670,214 710,250','ink');
+  const nl=G(r,'fx off');T(nl,355,206,'ночь','lbl2','middle');T(nl,645,206,'ночь','lbl2','middle');
+  const late=pill(r,400,124,200,30,'опоздавший отчёт · день 2','act','lbl2');
+  const bt=T(r,500,508,'','lbl c-act','middle');bt.classList.add('fx','off');
+  const bt2=T(r,500,532,'','lbl2','middle');bt2.classList.add('fx','off');
+  const setB=(D,which,on)=>{const b=which?D.b1:D.b0,n=which?D.n1:D.n0,v=D.v[which];vis([b,n],on);b.set(on?v:0);n.setAttribute('y',base-v*Hm-10);n.textContent=pct(v);};
+  return{set(i){
+    days.forEach(D=>{vis([D.g,D.chip],true);});
+    setB(days[0],0,true);setB(days[0],1,i>=1);
+    setB(days[1],0,i>=2);setB(days[1],1,i>=3);
+    setB(days[2],0,i>=4);setB(days[2],1,i>=4);
+    vis(days[1].chip,i>=3);vis(days[2].chip,i>=4);vis(days[0].chip,i>=1);
+    vis([ar1],i>=2);vis([ar2],i>=4);vis(nl,i>=2);
+    vis(win,i>=2&&i<=5);win.style.transform=`translateX(${i>=4?290:0}px)`;
+    vis(late,i===5);late.style.transform=i===5?'translateY(0)':'translateY(-40px)';
+    vis([bt,bt2],i>=5);
+    if(i===5){bt.textContent='опоздавший отчёт → откат → пересчёт → тот же итог';bt2.textContent='цена шага не растёт с длиной истории';}
+    if(i===6){bt.textContent='от изменения в графе до новой оценки — 9 мс';bt2.textContent='«решать сейчас или ждать прогноза?» — тоже вопрос к движку';}
+  }};
+}});
+
+/* ===== 11. Обучение ===== */
+SC.push({id:'learning',act:3,title:'Обучение: эксперт плюс история',
+lead:'Числа в правилах можно уточнять по реальным данным. Мнение эксперта не выбрасывается, а смешивается с данными.',
+biz:'Можно стартовать без больших данных, на экспертных оценках, и автоматически уточнять их по мере накопления истории.',
+eng:'EM-обучение с экспертными приорами (ess — вес приора в наблюдениях), детерминированное суммирование счётчиков, params_version — SHA-256 входов обучения, OnlineLearner с откатом версий.',
+use:['запуск без больших данных','уточнение по истории','пилотные проекты'],
+ctl:[{id:'n',label:'Наблюдений в истории',min:0,max:200,step:5,value:10,fmt:v=>String(v)},{id:'ess',label:'Вес мнения эксперта',min:0,max:50,step:1,value:5,fmt:v=>`${v} ${pl(v,'наблюдение','наблюдения','наблюдений')}`}],
+tryFrame:3,
+frames:[
+ {t:'Откуда берутся числа в правилах? Сначала из опыта эксперта. Он считает, что задержка поставки обычно средняя: 20% · 60% · 20%. Его мнению даём вес пяти наблюдений.'},
+ {t:'Потом приходят данные: 10 реальных поставок распределились как 3 · 4 · 3.'},
+ {t:'Движок смешивает мнение и данные пропорционально весу: 27% · 47% · 27%.'},
+ {t:'Подвигайте ползунки. Чем больше данных, тем меньше роль эксперта: при 200 наблюдениях итог почти совпадает с данными. Без данных работает чистое мнение эксперта.'},
+ {t:'Каждая обученная версия получает свой номер и попадает в отпечаток аудита. К прошлой версии можно откатиться.'}],
+build(r,ctx){
+  T(r,500,34,'задержка поставки: низкая · средняя · высокая','eyebrow','middle');
+  const mk=(x0,title)=>{const g=G(r,'fx off');T(g,x0,74,title,'ttl');const sub=T(g,x0,98,'','sub');
+    const bars=[0,1,2].map(j=>{const x=x0+j*76;const b=vbar(g,x,380,56,360,j===1?'prob':'prob');vis(b,true);const n=T(g,x+28,0,'','num','middle');T(g,x+28,404,['низкая','средняя','высокая'][j],'lbl2','middle');return{b,n,x};});
+    E('line',{x1:x0-6,y1:380,x2:x0+214,y2:380,cls:'axis'},g);return{g,sub,bars};};
+  const ex=mk(80,'Мнение эксперта'),da=mk(390,'Данные'),rs=mk(700,'Итог');
+  const op=G(r,'fx off');T(op,340,270,'+','big c-ink2','middle',40);const eq=G(r,'fx off');T(eq,656,270,'=','big c-ink2','middle',40);
+  const setG=(gr,vals)=>gr.bars.forEach((b,j)=>{b.b.set(vals[j]);b.n.setAttribute('y',380-vals[j]*360-10);b.n.textContent=vals[j]>0?pct(vals[j]):'—';});
+  const ver=G(r,'fx off');
+  const v1=pill(ver,80,456,220,44,'версия знаний 1',null,'lbl');const v2=pill(ver,420,456,260,44,'версия 2 · после обучения','fact','lbl');vis([v1,v2],true);
+  const va=ar(ver,'M302,470 L416,470','fact');vis(va,true);const vb=E('path',{d:'M416,490 L306,490',cls:'arr a-ink dash','marker-end':'url(#ah-ink)'},ver);T(ver,360,516,'откат','lbl2','middle');
+  T(ver,700,484,'номер версии входит в отпечаток','lbl2');
+  return{set(i){
+    const n=i===3?ctx.v('n'):10,ess=i===3?ctx.v('ess'):5;
+    const pr=[.2,.6,.2],d=[.3,.4,.3];
+    vis(ex.g,true);setG(ex,pr);ex.sub.textContent=`вес = ${ess} ${pl(ess,'наблюдение','наблюдения','наблюдений')}`;
+    vis([da.g,op],i>=1);setG(da,i>=1&&n>0?d:[0,0,0]);da.sub.textContent=n>0?`${n} ${pl(n,'наблюдение','наблюдения','наблюдений')}: 30% · 40% · 30%`:'данных пока нет';
+    if(i<3)da.sub.textContent='10 наблюдений: 3 · 4 · 3';
+    vis([rs.g,eq],i>=2);const tot=n+ess;const res=tot>0?[0,1,2].map(j=>(d[j]*n+pr[j]*ess)/tot):pr;setG(rs,i>=2?res:[0,0,0]);rs.sub.textContent='смесь мнения и данных';
+    vis(ver,i===4);
+  }};
+}});
+
+/* ===== 12. Внешние модели ===== */
+SC.push({id:'providers',act:3,title:'Свои ML-модели внутри решения',
+lead:'Нейросети и ML-модели компании прогнозируют, а движок взвешивает их ответы и принимает решение.',
+biz:'ML-модели компании становятся частью единой системы решений: они прогнозируют, движок взвешивает и выбирает. Отказ модели не останавливает работу.',
+eng:'Провайдеры: внешняя CPD, активация noisy-OR, свидетельство, прогноз по квантилям. ProviderSet: пакетные вызовы, LRU-кэш, TTL, бюджет задержки, деградация. Транспорты: C++, Python, C-плагин, ONNX, gRPC. Калибровка Platt, isotonic, конформная.',
+use:['прогнозы TimesFM','ML-скоринг','внешние сервисы данных'],
+frames:[
+ {t:'У компании уже есть ML-модели: прогноз задержек, цен, очередей. Движок не заменяет их, а встраивает в рассуждение.'},
+ {t:'Движку нужна вероятность опоздания судна. Все вопросы к модели он собирает в один пакет и отправляет одним вызовом.'},
+ {t:'Модель отвечает: 40% в спокойную погоду, 90% в шторм. Движок взвешивает ответы по вероятностям погоды. Итог — 55%.'},
+ {t:'Повторный вопрос — ответ берётся из кэша, модель не вызывается. Изменился возраст судна — движок спросит модель заново.'},
+ {t:'Модель недоступна? Движок не падает: он берёт запасной вариант и помечает ответ, чтобы все видели, что точность снижена.'}],
+build(r){
+  const eg=G(r,'fx off');E('rect',{x:40,y:150,width:260,height:180,rx:20,cls:'engine'},eg);
+  T(eg,170,210,'ontoprob','big c-prob','middle',26);T(eg,170,244,'нужна вероятность','sub','middle');T(eg,170,266,'опоздания судна','sub','middle');
+  const cache=card(r,400,190,160,100,{eyebrow:'посредник',title:'Кэш',sub:'помнит ответы'});
+  const M=[['Модель задержек','ML-сервис компании'],['TimesFM','прогноз временных рядов'],['ONNX · gRPC · Python','любая своя модель']].map((m,j)=>card(r,680,60+j*130,290,96,{eyebrow:'внешняя модель',title:m[0],sub:m[1]}));
+  const a0=ar(r,'M300,240 L396,240','ink'),a1=ar(r,'M560,222 C620,222 620,108 676,108','ink'),a2=ar(r,'M560,240 L676,238','ink'),a3=ar(r,'M560,258 C620,258 620,368 676,368','ink');
+  const fail=T(r,955,84,'недоступна','lbl c-risk','end');fail.classList.add('fx','off');
+  const env=G(r,'fx');E('rect',{x:0,y:0,width:170,height:56,rx:10,cls:'card k-prob'},env);const e1=T(env,14,22,'2 вопроса · 1 вызов','eyebrow c-prob');const e2=T(env,14,44,'судно 20 лет: тихо / шторм','lbl2');
+  env.classList.add('off');env.style.transform='translate(110px,342px)';
+  const ch=T(r,480,312,'из кэша: модель не вызывалась','lbl c-fact','middle');ch.classList.add('fx','off');
+  const dg=pill(r,40,342,260,40,'ответ выдан · пометка «degraded»','act','lbl2');
+  const pn=G(r,'fx off');E('rect',{x:40,y:404,width:930,height:132,rx:14,cls:'card'},pn);
+  T(pn,64,440,'погода','lbl2');T(pn,200,440,'спокойно 70% · шторм 30%','lbl');
+  T(pn,64,472,'модель','lbl2');T(pn,200,472,'опоздание: 40% · 90%','lbl');
+  T(pn,64,514,'итог','lbl2');T(pn,200,516,'0,7 × 40% + 0,3 × 90% = 55%','big c-prob',null,24);
+  let last=-1;
+  return{set(i){
+    vis([eg,cache,a0,a1,a2,a3].concat(M),true);
+    setKind(M[0],i===4?'risk':null);vis(fail,i===4);
+    setKind(cache,i===3?'fact':null);vis(ch,i===3);vis(dg,i===4);
+    vis(pn,i>=2&&i<=3);
+    const pos=i===1?[490,100]:[110,342];
+    vis(env,i===1||i===2);env.style.transform=`translate(${pos[0]}px,${pos[1]}px)`;
+    e2.textContent=i===2?'ответы: 40% · 90%':'судно 20 лет: тихо / шторм';
+    if(i===1&&last!==1){pulse(a0,'prob',600,false,100);pulse(a1,'prob',700,false,600);}
+    last=i;
+  }};
+}});
+
+/* ===== 13. Масштаб ===== */
+SC.push({id:'scale',act:4,title:'Скорость и масштаб',
+lead:'Движок решает не один вопрос, а сразу по тысячам объектов, и пересчитывает только то, что изменилось.',
+biz:'Решения по всему портфелю можно пересчитывать на каждое изменение данных, а не раз в сутки.',
+eng:'decide_batch с общим BatchContext (граф читается один раз, мемоизация хабов и провайдеров), BatchWatch, oneTBB. CUDA для сэмплирования, риска и больших клик. Philox — одинаковые результаты на CPU и GPU.',
+use:['портфели контрактов','тысячи клиентов','рынки электроэнергии'],
+frames:[
+ {t:'10 000 решений по всем объектам на одном снимке данных — за 0,44 секунды. Каждая клетка — решение по одному объекту, цвет — выбранный вариант. Здесь показ замедлен.'},
+ {t:'Изменились данные — пересчитываются только затронутые объекты. Это занимает около 20 мс.'},
+ {t:'Тяжёлые вычисления уходят на видеокарту: в 20–36 раз быстрее. Результат воспроизводим и совпадает с процессором до 12-го знака.'},
+ {t:'Бенчмарк на рынке электроэнергии NYISO: 192 720 решений с точным риском за 64 секунды. Методом симуляций ушло бы около двух часов.'},
+ {t:'Другие замеры на одной рабочей станции.'}],
+build(r,ctx){
+  const rp=G(r,'fx off');
+  T(rp,660,140,'10 000','big',null,58);T(rp,660,172,'решений на одном снимке','lbl');
+  T(rp,660,236,'0,44 с','big c-prob',null,40);T(rp,660,262,'на все решения','lbl2');
+  const rp2=G(r,'fx off');T(rp2,660,332,'≈ 20 мс','big c-fact',null,40);T(rp2,660,358,'пересчёт после изменения данных','lbl2');
+  const lg=G(r,'fx off');[['море','f-prob'],['ж/д','f-act'],['ждать','f-ink']].forEach(([l,c],j)=>{E('rect',{x:40+j*110,y:498,width:12,height:12,rx:2,cls:c},lg);T(lg,58+j*110,509,l,'lbl2');});
+  const gpu=G(r,'fx off');T(gpu,40,72,'Видеокарта против процессора','ttl');
+  const sc=v=>v/2919*600;
+  [[0,'Сэмплирование: 1000 узлов × 1 млн сэмплов',1109,54,'в 20,5 раза быстрее'],[1,'Сэмплированный риск, та же задача',2919,81,'в 36 раз быстрее']].forEach(([j,l,c,g,x])=>{const y=130+j*140;T(gpu,40,y,l,'lbl');
+    const b1=hbar(gpu,40,y+16,sc(c),20,'ink',false);vis(b1,true);b1.set(1);T(gpu,50+sc(c),y+32,`процессор: ${c} мс`,'lbl2');
+    const b2=hbar(gpu,40,y+46,Math.max(4,sc(g)),20,'prob',false);vis(b2,true);b2.set(1);T(gpu,60+sc(g),y+62,`видеокарта: ${g} мс · ${x}`,'lbl c-prob');});
+  const ny=G(r,'fx off');T(ny,40,72,'Рынок электроэнергии NYISO','ttl');T(ny,40,98,'192 720 решений с точным риском','lbl2');
+  const s2=v=>v/7200*880;
+  const n1=hbar(ny,40,170,Math.max(5,s2(64)),26,'prob',false);vis(n1,true);n1.set(1);T(ny,58,190,'ontoprob, точный расчёт: 64 с','lbl c-prob');
+  const n2=hbar(ny,40,260,s2(7200),26,'ink',false);vis(n2,true);n2.set(1);T(ny,40,316,'методом симуляций: около 2 часов','lbl');
+  const tiles=G(r,'fx off');
+  [['3,4 мс',['обновление одного факта','в сети из 5000 переменных']],['76 мс',['решение по узлу','с 10 000 наблюдённых входов']],['0,44 с',['10 000 решений','на одном снимке']],['7,2 с',['100 контрактов × 3 варианта','× 3 сценария, точно']],['2,1 с',['TimesFM на 200 портах:','от запроса до куба']],['0,27 с',['медиана: гибридная задержка,','800 контрактов']]]
+   .forEach(([n,ls],k)=>{const x=40+(k%3)*317,y=60+Math.floor(k/3)*200;E('rect',{x,y,width:297,height:176,rx:12,cls:'card'},tiles);T(tiles,x+18,y+58,n,'big c-prob',null,32);T(tiles,x+18,y+104,ls,'lbl');});
+  T(tiles,40,520,'Замеры: Intel i9-13900K, NVIDIA RTX 5080','lbl2');
+  let C=null,raf=0,cells=null,lastI=-1,timers=[];
+  const W=125,Hh=80,x0=40,y0=70,cw=560/W,ch=420/Hh;
+  const rnd=rng(11);const cat=()=>{const u=rnd();return u<.35?0:u<.85?1:2;};
+  const draw=(n,hot)=>{if(!C)return;const{g}=C;const cols=[cssv('--prob'),cssv('--act'),cssv('--ink3')];const grid=cssv('--grid');const risk=cssv('--risk');
+    g.clearRect(0,0,1000,560);
+    for(let k=0;k<W*Hh;k++){const x=x0+(k%W)*cw,y=y0+Math.floor(k/W)*ch;g.fillStyle=k<n?(hot&&hot.has(k)?risk:cols[cells[k]]):grid;g.fillRect(x,y,cw-.8,ch-.8);}};
+  const stop=()=>{cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];};
+  return{set(i){
+    stop();
+    const showGrid=i<=1;C=showGrid?ctx.canvas():null;if(!showGrid)ctx.hideCanvas();
+    if(!cells)cells=Array.from({length:W*Hh},cat);
+    vis(rp,i<=1);vis(rp2,i===1);vis(lg,i<=1);vis(gpu,i===2);vis(ny,i===3);vis(tiles,i===4);
+    if(i===0){if(reduce){draw(W*Hh);}else{const t0=performance.now(),d=1400;const st=t=>{const k=Math.min(1,(t-t0)/d);draw(Math.floor(k*W*Hh));if(k<1)raf=requestAnimationFrame(st);};raf=requestAnimationFrame(st);}}
+    if(i===1){draw(W*Hh);const hot=new Set();while(hot.size<60)hot.add(Math.floor(rnd()*W*Hh));
+      timers.push(setTimeout(()=>draw(W*Hh,hot),300));timers.push(setTimeout(()=>{hot.forEach(k=>cells[k]=cat());draw(W*Hh);},1100));}
+    lastI=i;
+  },redraw(){if(C){C=ctx.canvas();draw(W*Hh);}},leave(){stop();}};
+}});
+
+/* ===== 14. Аудит и агенты ===== */
+SC.push({id:'audit',act:4,title:'ИИ-агенты и печать аудита',
+lead:'Агент говорит с людьми, движок считает. Каждый ответ можно воспроизвести с точностью до последнего знака.',
+biz:'ИИ-агенты становятся надёжными: они общаются с людьми, а числа берут из проверяемого движка. Любой расчёт можно повторить для аудитора или регулятора.',
+eng:'Отпечаток (Fingerprint): model_hash, params_version, snapshot_id, seed, as_of, request_hash, providers_hash, backend, continuous_method → digest (SHA-256). MCP-инструменты: describe_model, query, solve, what_if, explain, voi, watch, scenario_branch.',
+use:['регуляторная отчётность','ИИ-агенты для клиентов','внутренний аудит'],
+frames:[
+ {t:'Пользователь задаёт вопрос ИИ-агенту обычными словами.'},
+ {t:'Агент не придумывает цифры: он вызывает движок как инструмент.'},
+ {t:'Движок возвращает решение, риск и отпечаток расчёта.'},
+ {t:'Агент пересказывает ответ. Каждое число в нём пришло из движка.'},
+ {t:'Отпечаток — это печать расчёта. В него входят версия модели и параметров, снимок данных, сам вопрос, ответы внешних моделей, зерно случайности и устройство.'},
+ {t:'Одинаковый отпечаток гарантирует одинаковые числа. Расчёт можно повторить через год — для аудитора, регулятора или разбора спорной сделки.'}],
+build(r){
+  const u=G(r,'fx off');E('rect',{x:170,y:30,width:300,height:72,rx:16,cls:'card k-prob'},u);T(u,186,60,['Как отправить партию','из Хьюстона на этой неделе?'],'lbl');
+  const a1=G(r,'fx off');T(a1,30,132,'ИИ-агент','eyebrow');E('rect',{x:30,y:142,width:220,height:42,rx:14,cls:'card'},a1);T(a1,46,169,'Спрошу движок.','lbl');
+  const tc=card(r,30,202,430,76,{eyebrow:'вызов инструмента · MCP',title:'decide(«отправка», снимок 12:00)',tcls:'lbl mono'});
+  const rs=card(r,30,292,430,96,{eyebrow:'ответ движка',title:'ж/д · средние затраты $235',sub:'худшие 10%: $400 · отпечаток 9f3c…71ab',kind:'act',tcls:'lbl'});
+  const ans=G(r,'fx off');E('rect',{x:30,y:404,width:440,height:124,rx:16,cls:'card'},ans);
+  T(ans,46,434,['Рекомендую ж/д: в среднем $235,','в худших 10% случаев — $400.','Отпечаток расчёта: 9f3c…71ab'],'lbl');T(ans,454,516,'все числа — из движка','lbl2 c-fact','end');
+  const fp=G(r,'fx off');
+  const ins=['версия модели','версия параметров','снимок графа','вопрос','ответы внешних моделей','зерно случайности','устройство: CPU или GPU'];
+  ins.forEach((t,j)=>{const y=40+j*44;const p=pill(fp,510,y,220,34,t,null,'lbl2');vis(p,true);E('path',{d:`M730,${y+17} C760,${y+17} 750,230 772,230`,cls:'arr a-ink'},fp);});
+  const hb=card(fp,776,180,194,100,{eyebrow:'отпечаток',title:'9f3c 71ab',sub:'e0d2 5b14 …',kind:'prob',tcls:'ttl mono'});vis(hb,true);
+  const rp=G(r,'fx off');const q1=pill(rp,510,380,200,40,'повтор через год',null,'lbl2');const q2=pill(rp,770,380,200,40,'тот же отпечаток','prob','lbl2');vis([q1,q2],true);
+  const ra=ar(rp,'M712,400 L766,400','ink');vis(ra,true);T(rp,740,470,'→ те же числа до последнего знака','ttl c-fact','middle');
+  return{set(i){
+    vis(u,true);vis([a1,tc],i>=1);vis(rs,i>=2);vis(ans,i>=3);vis(fp,i>=4);vis(rp,i>=5);
+  }};
+}});
+
+/* ===== 15. Где применять ===== */
+SC.push({id:'apply',act:5,title:'Где применять',lead:'Признаки подходящей задачи, отрасли и типовые вопросы. Чипы ведут в нужную главу демонстрации.',
+biz:'Движок подходит везде, где решение повторяется, зависит от неопределённых факторов и должно быть объяснимым.',
+eng:'Модель на pm.yaml + граф (Omnigraph или любой IGraphSource) + провайдеры для внешних моделей; доступ через C++, Python, CLI, MCP и Arrow.',
+use:['любая отрасль с графом объектов'],
+frames:[{t:''}],
+html:()=>{
+  const link=(id,l)=>`<button class="chip" type="button" data-go="${id}">${l}</button>`;
+  const I=[
+   ['Сырьё и логистика','Каким маршрутом везти партию: морем, по ж/д или комбинированно? Какое судно фрахтовать?','порты, суда, ж/д терминалы, штормы, контракты, банки, страховщики',[['decision','выбор'],['risk','риск'],['time','время'],['providers','ML-модели']]],
+   ['Энергетика','Продавать мощность сейчас или держать? В каком режиме будут цены завтра?','станции, узлы сети, погода, спрос, контракты',[['scale','масштаб'],['risk','риск'],['providers','прогнозы']]],
+   ['Банки и финансы','Выдать кредит и на каких условиях? С кем из должников связаться в первую очередь?','клиенты, договоры, залоги, связанные компании',[['reasoning','диагностика'],['explain','объяснение'],['audit','аудит']]],
+   ['Сельское хозяйство','Когда сеять и убирать? Страховать ли урожай? Стоит ли покупать платный прогноз?','поля, культуры, погода, техника, склады, покупатели',[['time','время'],['voi','цена данных'],['learning','обучение']]],
+   ['Недвижимость и инвестиции','Покупать, держать или продавать актив при разных сценариях рынка?','объекты, районы, арендаторы, ставки',[['scenarios','сценарии'],['risk','риск']]],
+   ['Цепочки поставок и оборонная логистика','Как распределить запасы и маршруты, если часть узлов может выйти из строя?','склады, маршруты, поставщики, угрозы',[['scale','масштаб'],['time','время'],['voi','разведка данных']]]];
+  return `
+  <section><h2>Три фразы для разговора с клиентом</h2><div class="pitch">
+    <blockquote>«Знания экспертов и живые данные превращаются в решение с ценой риска и объяснением.»<small>главы «Что делает движок», «Цена плохого дня»</small></blockquote>
+    <blockquote>«Нейросети прогнозируют, ontoprob взвешивает и решает.»<small>глава «Свои ML-модели внутри решения»</small></blockquote>
+    <blockquote>«Каждое число можно проверить: тот же снимок данных даёт те же числа.»<small>глава «ИИ-агенты и печать аудита»</small></blockquote>
+  </div></section>
+  <section><h2>Задача подходит, если…</h2><ul class="check">
+    <li>решение повторяется часто или каждая ошибка стоит дорого;</li>
+    <li>исход зависит от неопределённых факторов: погоды, спроса, задержек, поведения людей;</li>
+    <li>объекты бизнеса связаны между собой: активы, контракты, контрагенты, маршруты;</li>
+    <li>есть эксперты, которые понимают причины и следствия;</li>
+    <li>ответ нужно объяснить и воспроизвести: риск-менеджменту, регулятору, аудитору.</li>
+  </ul></section>
+  <section><h2>Отрасли и типовые вопросы</h2><div class="inds">
+    ${I.map(([h,q,g,ch])=>`<article class="ind"><h3>${h}</h3><p class="q">${q}</p><p class="g"><b>В графе:</b> ${g}</p><div class="chips">${ch.map(([id,l])=>link(id,l)).join('')}</div></article>`).join('')}
+  </div></section>
+  <section><h2>Чем движок не является</h2><div class="nots">
+    <div><b>Это не чат-бот.</b>ИИ-агент может быть интерфейсом, но числа считает движок.</div>
+    <div><b>Это не чёрный ящик.</b>Каждое решение объясняется и воспроизводится по отпечатку.</div>
+    <div><b>Это не замена ML-моделям.</b>Движок встраивает их прогнозы в рассуждение.</div>
+  </div></section>`;
+}});
+
+/* ===== 16. Словарь ===== */
+SC.push({id:'glossary',act:5,title:'Словарь: от терминов к словам',lead:'Как инженерные термины перевести на язык клиента. Примеры взяты из этой демонстрации.',
+biz:'Говорите о результате для бизнеса, термины держите для технических специалистов клиента.',
+eng:'Полное техническое описание — в документе engine-internals.md, сцены 1–25.',
+use:['питч','презентации','статьи и посты'],
+frames:[{t:''}],
+html:()=>{
+  const R=[
+   ['Онтология, граф знаний','карта объектов бизнеса и связей между ними','порт находится в регионе, шторм затрагивает регион'],
+   ['Модель (pm.yaml)','записанные правила экспертов','сильный шторм рядом вызывает затор в 70% случаев'],
+   ['Свидетельство','известный факт','в очереди 12 судов'],
+   ['Мягкое свидетельство','факт, которому доверяем не полностью','данным 6 часов, доверие 45%'],
+   ['Снимок (коммит)','фото данных на один момент','снимок графа на 12:00'],
+   ['Граундинг','сборка схемы рассуждения под вопрос','4 объекта → 7 узлов → 2 узла'],
+   ['Апостериорная вероятность','оценка после учёта фактов','затор: 30% → 87%'],
+   ['Ожидаемая полезность, E[U]','средний результат по всем вариантам будущего','ж/д: в среднем $235 затрат'],
+   ['CVaR','средний убыток в худших 10% случаев','море: $900'],
+   ['Сожаление (regret)','сколько теряешь против лучшего варианта, когда правда стала известна','ж/д: $65'],
+   ['EVPI, ценность информации','сколько стоит знать заранее','точная погода: $65, прогноз: $44,5'],
+   ['MPE, k лучших','самые вероятные объяснения случившегося','«шторм был и порт закрылся» — 55%'],
+   ['Флип','условие, при котором решение меняется','шанс шторма ниже 9% → море'],
+   ['Фильтр, временная модель','обновление оценки шаг за шагом','30% → 9% → 63% → 20%'],
+   ['EM-обучение с приором','смесь мнения эксперта и данных','20/60/20 и 3/4/3 → 27/47/27'],
+   ['Провайдер','внешняя ML-модель, которую спрашивает движок','модель задержек, TimesFM'],
+   ['Деградация (degraded)','модель недоступна, ответ выдан с пометкой','«модель задержек недоступна»'],
+   ['Пакет (batch)','решения сразу по всем объектам','10 000 решений за 0,44 с'],
+   ['Отпечаток (fingerprint)','печать аудита расчёта','одинаковый отпечаток = одинаковые числа'],
+   ['MCP','способ, которым ИИ-агент вызывает движок','агент спрашивает, движок считает']];
+  return `<div class="tbl"><table><thead><tr><th>Говорят инженеры</th><th>Говорим клиенту</th><th>Пример из демонстрации</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}});
+
+/* ---------- плеер ---------- */
+const toc=$('#toc');
+let ci=0,fi=0,api=null,playing=false,tmr=null;const cval={};
+SC.forEach(s=>(s.ctl||[]).forEach(c=>cval[s.id+'.'+c.id]=c.value));
+let lastAct=-1;
+SC.forEach((s,i)=>{if(s.act!==lastAct){const h=document.createElement('h4');h.textContent=ACTS[s.act];toc.appendChild(h);lastAct=s.act;}
+  const b=document.createElement('button');b.type='button';b.dataset.i=i;b.innerHTML=`<em>${String(i+1).padStart(2,'0')}</em><span></span>`;b.querySelector('span').textContent=s.title;b.addEventListener('click',()=>{stop();load(i);});toc.appendChild(b);});
+const ctxFor=s=>({v:id=>cval[s.id+'.'+id],
+  canvas(){cv.hidden=false;const rc=stage.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.round(rc.width*dpr);cv.height=Math.round(rc.height*dpr);const g=cv.getContext('2d');g.setTransform(dpr*rc.width/1000,0,0,dpr*rc.height/560,0,0);return{g};},
+  hideCanvas(){cv.hidden=true;}});
+function load(i,f=0){
+  if(api&&api.leave)api.leave();
+  ci=clamp(i,0,SC.length-1);const s=SC[ci];
+  $('#eyebrow').textContent=`${ACTS[s.act]} · глава ${ci+1} из ${SC.length}`;
+  $('#title').textContent=s.title;$('#lead').textContent=s.lead;$('#biz').textContent=s.biz;$('#eng').textContent=s.eng;
+  $('#use').innerHTML='';s.use.forEach(u=>{const c=document.createElement('span');c.className='chip';c.textContent=u;$('#use').appendChild(c);});
+  toc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===ci));
+  const ab=toc.querySelector('button.on');if(ab&&toc.scrollWidth>toc.clientWidth+4){toc.scrollLeft=ab.offsetLeft-toc.clientWidth/2+ab.clientWidth/2;}
+  while(svg.firstChild)svg.firstChild.remove();cv.hidden=true;
+  const isHtml=!!s.html;$('#stageWrap').hidden=isHtml;$('#hstage').hidden=!isHtml;$('#player').hidden=isHtml;$('#cap').hidden=isHtml;
+  if(isHtml){api=null;$('#hstage').innerHTML=s.html();$('#hstage').querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const k=SC.findIndex(x=>x.id===b.dataset.go);if(k>=0){load(k);window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});}}));}
+  else{defs(svg);api=s.build(svg,ctxFor(s));}
+  const tb=$('#try'),cb=$('#ctrls');cb.innerHTML='';tb.hidden=!s.ctl;
+  (s.ctl||[]).forEach(c=>{const w=document.createElement('div');w.className='slider';const id='ctl-'+s.id+'-'+c.id;
+    w.innerHTML=`<label for="${id}"></label><output for="${id}"></output><input type="range" id="${id}" min="${c.min}" max="${c.max}" step="${c.step}">`;
+    w.querySelector('label').textContent=c.label;const inp=w.querySelector('input'),out=w.querySelector('output');inp.value=cval[s.id+'.'+c.id];out.textContent=c.fmt(+inp.value);
+    inp.addEventListener('input',()=>{cval[s.id+'.'+c.id]=+inp.value;out.textContent=c.fmt(+inp.value);stop();if(fi!==s.tryFrame){fi=s.tryFrame;}applyFrame();});cb.appendChild(w);});
+  const n=s.frames.length;fi=clamp(f,0,n-1);
+  const dots=$('#dots');dots.innerHTML='';s.frames.forEach((_,k)=>{const d=document.createElement('button');d.type='button';d.className='dot';d.setAttribute('aria-label','Шаг '+(k+1));d.addEventListener('click',()=>{stop();fi=k;applyFrame();});dots.appendChild(d);});
+  const pv=SC[ci-1],nx=SC[ci+1];
+  const cp=$('#chPrev'),cn=$('#chNext');cp.hidden=!pv;cn.hidden=!nx;
+  if(pv)cp.innerHTML=`<svg viewBox="0 0 16 16"><path d="M11 2L4 8l7 6z"/></svg><span></span>`,cp.querySelector('span').textContent=pv.title;
+  if(nx)cn.innerHTML=`<span></span><svg viewBox="0 0 16 16"><path d="M5 2l7 6-7 6z"/></svg>`,cn.querySelector('span').textContent=nx.title;
+  try{history.replaceState(null,'','#'+s.id);}catch(e){}
+  if(isHtml){if(playing)stop();return;}
+  requestAnimationFrame(()=>requestAnimationFrame(applyFrame));
+}
+function applyFrame(){
+  const s=SC[ci];if(s.html)return;const n=s.frames.length;
+  if(api)api.set(fi);
+  $('#cap').textContent=s.frames[fi].t.replace(/(\d) (\d{3})/g,'$1\u00a0$2');
+  $('#dots').querySelectorAll('.dot').forEach((d,k)=>{d.classList.toggle('on',k===fi);d.classList.toggle('done',k<fi);});
+  $('#stepno').textContent=`шаг ${fi+1} из ${n}`;
+  $('#prevBtn').disabled=ci===0&&fi===0;
+  if(playing)schedule();
+}
+function step(d){
+  const s=SC[ci],n=s.frames.length;
+  if(fi+d>=0&&fi+d<n){fi+=d;applyFrame();}
+  else if(d>0&&ci<SC.length-1)load(ci+1,0);
+  else if(d<0&&ci>0)load(ci-1,SC[ci-1].frames.length-1);
+  else stop();
+}
+function schedule(){clearTimeout(tmr);const s=SC[ci];if(s.html){stop();return;}const t=s.frames[fi].t;const ms=clamp(2400+t.length*45,4200,12500);tmr=setTimeout(()=>step(1),ms);}
+const PLAY='<path d="M4 2l10 6-10 6z"/>',PAUSE='<path d="M3 2h4v12H3zM9 2h4v12H9z"/>';
+function setPlayUI(){$('#playIco').innerHTML=playing?PAUSE:PLAY;$('#playBtn').setAttribute('aria-label',playing?'Пауза':'Воспроизвести');$('#presentBtn span').textContent=$('#app').classList.contains('present')?'Выйти из показа':'Показ';}
+function play(){if(SC[ci].html)load(0);playing=true;setPlayUI();schedule();}
+function stop(){playing=false;clearTimeout(tmr);setPlayUI();}
+$('#playBtn').addEventListener('click',()=>playing?stop():play());
+$('#prevBtn').addEventListener('click',()=>{stop();step(-1);});
+$('#nextBtn').addEventListener('click',()=>{stop();step(1);});
+$('#chPrev').addEventListener('click',()=>{stop();load(ci-1);});
+$('#chNext').addEventListener('click',()=>{stop();load(ci+1);});
+$('#presentBtn').addEventListener('click',()=>{const app=$('#app');const on=!app.classList.contains('present');app.classList.toggle('present',on);if(on){if(SC[ci].html)load(0);play();}else stop();setPlayUI();setTimeout(()=>{if(api&&api.redraw)api.redraw();},80);});
+$('#fsBtn').addEventListener('click',()=>{const app=$('#app');try{if(document.fullscreenElement)document.exitFullscreen();else{const p=app.requestFullscreen&&app.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}}catch(e){}});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.key==='ArrowRight'){stop();step(1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){stop();step(-1);e.preventDefault();}
+  else if(e.key===' '&&!(e.target.closest&&e.target.closest('button'))){playing?stop():play();e.preventDefault();}
+  else if(e.key==='Escape'){stop();$('#app').classList.remove('present');setPlayUI();}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(api&&api.redraw)api.redraw();},150);});
+const start=()=>{const h=(location.hash||'').slice(1);const k=SC.findIndex(s=>s.id===h);load(k>=0?k:0);};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);const k=SC.findIndex(s=>s.id===h);if(k>=0&&k!==ci){stop();load(k);}});
+start();
+})();
+</script>
+
+</body></html>
